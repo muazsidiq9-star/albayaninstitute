@@ -293,8 +293,59 @@
       const box = document.createElement("div");
       box.className = "tw-linked-exam-notice";
       box.setAttribute("role", "alert");
-      box.textContent = t("That assessment isn't available for your account right now. It may have ended, already been attempted, or be for a different level or batch. Your available assessments are listed below.");
+
+      const message = document.createElement("span");
+      message.className = "tw-linked-exam-notice-message";
+      message.textContent = t("That assessment isn't available for your account right now. It may have ended, already been attempted, or be for a different level or batch. Your available assessments are listed below.");
+
+      const closeBtn = document.createElement("button");
+      closeBtn.type = "button";
+      closeBtn.className = "tw-linked-exam-notice-close";
+      closeBtn.setAttribute("aria-label", t("Dismiss notification"));
+      closeBtn.setAttribute("title", t("Dismiss"));
+      closeBtn.textContent = "×";
+
+      const dismiss = () => {
+        if (!box.isConnected) return;
+        box.classList.add("is-dismissing");
+        window.setTimeout(() => box.remove(), 180);
+        document.removeEventListener("click", handleOutsideClick);
+        document.removeEventListener("keydown", handleEscape);
+      };
+
+      const handleOutsideClick = (event) => {
+        if (!box.contains(event.target)) dismiss();
+      };
+      const handleEscape = (event) => {
+        if (event.key === "Escape") dismiss();
+      };
+
+      closeBtn.addEventListener("click", dismiss);
+      box.append(message, closeBtn);
+
+      let touchStartX = 0;
+      let touchStartY = 0;
+      box.addEventListener("touchstart", (event) => {
+        const touch = event.changedTouches[0];
+        touchStartX = touch.clientX;
+        touchStartY = touch.clientY;
+      }, { passive: true });
+      box.addEventListener("touchend", (event) => {
+        const touch = event.changedTouches[0];
+        const deltaX = touch.clientX - touchStartX;
+        const deltaY = touch.clientY - touchStartY;
+        if (Math.max(Math.abs(deltaX), Math.abs(deltaY)) > 65) dismiss();
+      }, { passive: true });
+
       document.body.appendChild(box);
+      // Ignore the click that may have triggered the notice; begin listening
+      // for outside clicks on the next event-loop turn.
+      window.setTimeout(() => {
+        if (box.isConnected) {
+          document.addEventListener("click", handleOutsideClick);
+          document.addEventListener("keydown", handleEscape);
+        }
+      }, 0);
     }
     const examTitle = document.getElementById("examTitle");
     const examMsg   = document.getElementById("examMessage");
