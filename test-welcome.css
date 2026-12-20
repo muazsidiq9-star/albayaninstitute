@@ -7,13 +7,37 @@ html, body {
   height: 100%;
   margin: 0;
   padding: 0;
-  padding-top: var(--nav-height);
   font-family: "Segoe UI", Tahoma, sans-serif;
   background: var(--bg-color);
   color: var(--text-color);
   display: flex;
   flex-direction: column;
   overflow-x: hidden;
+}
+
+/* The fixed navigation is offset once, on the body only. */
+body {
+  padding-top: var(--nav-height);
+}
+
+/* Floating notice for invalid/unavailable direct assessment links.
+   It overlays the page instead of taking up layout space. */
+.tw-linked-exam-notice {
+  position: fixed;
+  top: calc(var(--nav-height) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1100;
+  width: min(680px, calc(100% - 28px));
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #fff4e5;
+  color: #7a4a00;
+  border: 1px solid #f1c27d;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+  font-size: 0.95rem;
+  line-height: 1.5;
 }
 
 /* JS-used layout wrapper */
