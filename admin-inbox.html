@@ -56,9 +56,17 @@ body {
 
     /* ── CONTAINER ── */
     .inbox-container {
+      width: 100%;
       max-width: 860px;
+      box-sizing: border-box;
       margin: 32px auto 60px;
       padding: 0 20px;
+    }
+
+    #messages {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
     }
 
     /* ── FILTER BAR ── */
@@ -87,6 +95,10 @@ body {
 
     /* ── MESSAGE CARD ── */
     .message-card {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
       background: var(--card-color);
       border: 1px solid var(--border-light);
       border-radius: 12px;
@@ -128,7 +140,7 @@ body {
       flex-shrink: 0;
     }
 
-    .msg-body { flex: 1; min-width: 0; }
+    .msg-body { flex: 1 1 0; min-width: 0; max-width: 100%; overflow: hidden; }
     .msg-subject {
       font-weight: 700;
       font-size: 0.95rem;
