@@ -291,10 +291,10 @@
 
     function showLinkedExamNotice() {
       const box = document.createElement("div");
+      box.className = "tw-linked-exam-notice";
       box.setAttribute("role", "alert");
-      box.style.cssText = "margin:0 0 14px;padding:12px 14px;border-radius:8px;background:#fff4e5;color:#7a4a00;border:1px solid #f1c27d;font-size:0.95rem;line-height:1.5;";
       box.textContent = t("That assessment isn't available for your account right now. It may have ended, already been attempted, or be for a different level or batch. Your available assessments are listed below.");
-      preloadScreen.insertBefore(box, preloadScreen.firstChild);
+      document.body.appendChild(box);
     }
     const examTitle = document.getElementById("examTitle");
     const examMsg   = document.getElementById("examMessage");
