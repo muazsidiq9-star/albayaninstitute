@@ -838,7 +838,7 @@ NEW FILES START HERE
 "Get Started":                                  "ابدأ الآن",
 
 // STATS
-"Total Enrolments":                            "إجمالي التسجيلات",
+"Students Enrolled (All-Time)":                "إجمالي الطلاب المسجّلين",
 "Levels of Study":                              "مستويات دراسية",
 "Online Portal Registrations":                "التسجيلات عبر المنصة",
 "Countries Represented":                        "دولة ممثَّلة",
