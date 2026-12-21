@@ -867,7 +867,7 @@ NEW FILES START HERE
 "Global Community":                             "مجتمع عالمي",
 "Join a worldwide community of learners united by a love for Arabic and Islam.":
   "انضم إلى مجتمع عالمي من المتعلمين يجمعهم حب اللغة العربية والإسلام.",
-"Certificate of Completion":                   "معترف به دوليًا",
+"Certificate of Completion":                   "شهادة إتمام",
 "Receive a certificate issued by Al-Bayan Arabic Institute after successfully completing your programme.":
   "احصل على شهادات موثوقة عبر الحدود في اللغة العربية والدراسات الإسلامية.",
 "Modern Teaching Methods":                      "أساليب تدريس حديثة",
@@ -957,7 +957,7 @@ NEW FILES START HERE
 "Strong focus on understanding, not memorisation alone":            "تركيز قوي على الفهم لا الحفظ وحده",
 "Interactive classes with real student engagement":                 "فصول تفاعلية بمشاركة حقيقية من الطلاب",
 "Flexible online learning environment":                             "بيئة تعلم إلكتروني مرنة",
-"Internationally recognised certificates":                          "شهادات معترف بها دوليًا",
+"Certificate of Completion issued by Al-Bayan after successful programme completion": "شهادة إتمام صادرة عن معهد البيان بعد إكمال البرنامج بنجاح",
 
 // WHO CAN JOIN
 "Who Can Join": "من يمكنه الانضمام؟",
