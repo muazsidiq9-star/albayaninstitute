@@ -3639,6 +3639,9 @@ ar: {
     "Learn Tajweed from foundational principles through advanced recitation rules.": "تعلّم التجويد بدءًا من المبادئ الأساسية وصولًا إلى أحكام التلاوة المتقدمة.",
     "Study Level 1 Tafseer, covering Al-Isti'adhah, Al-Basmalah, Al-Fatihah, and Surahs Al-Asr through An-Nas.": "ادرس التفسير للمستوى الأول، ويشمل الاستعاذة والبسملة والفاتحة والسور من العصر إلى الناس.",
 
+    // HTML-escaped heading used by course pages
+    "Textbook &amp; Learning Resources": "الكتاب الدراسي والمواد التعليمية",
+
 };
 // ================================
 // STATE (MOVE THIS UP)
