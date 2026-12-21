@@ -867,8 +867,8 @@ NEW FILES START HERE
 "Global Community":                             "مجتمع عالمي",
 "Join a worldwide community of learners united by a love for Arabic and Islam.":
   "انضم إلى مجتمع عالمي من المتعلمين يجمعهم حب اللغة العربية والإسلام.",
-"Internationally Recognised":                   "معترف به دوليًا",
-"Earn certificates respected across borders for Arabic and Islamic studies.":
+"Certificate of Completion":                   "معترف به دوليًا",
+"Receive a certificate issued by Al-Bayan Arabic Institute after successfully completing your programme.":
   "احصل على شهادات موثوقة عبر الحدود في اللغة العربية والدراسات الإسلامية.",
 "Modern Teaching Methods":                      "أساليب تدريس حديثة",
 "Interactive lessons designed to boost retention, confidence and love for the language.":
