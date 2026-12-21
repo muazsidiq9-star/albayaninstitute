@@ -838,9 +838,9 @@ NEW FILES START HERE
 "Get Started":                                  "ابدأ الآن",
 
 // STATS
-"Students Enrolled":                            "طالب مسجّل",
+"Students Enrolled (All-Time)":                "إجمالي الطلاب المسجّلين",
 "Levels of Study":                              "مستويات دراسية",
-"Online & Flexible":                            "عبر الإنترنت ومرن",
+"Online Portal Registrations":                "التسجيلات عبر المنصة",
 "Countries Represented":                        "دولة ممثَّلة",
 
 // VIDEOS
@@ -867,8 +867,8 @@ NEW FILES START HERE
 "Global Community":                             "مجتمع عالمي",
 "Join a worldwide community of learners united by a love for Arabic and Islam.":
   "انضم إلى مجتمع عالمي من المتعلمين يجمعهم حب اللغة العربية والإسلام.",
-"Internationally Recognised":                   "معترف به دوليًا",
-"Earn certificates respected across borders for Arabic and Islamic studies.":
+"Certificate of Completion":                   "شهادة إتمام",
+"Receive a certificate issued by Al-Bayan Arabic Institute after successfully completing your programme.":
   "احصل على شهادات موثوقة عبر الحدود في اللغة العربية والدراسات الإسلامية.",
 "Modern Teaching Methods":                      "أساليب تدريس حديثة",
 "Interactive lessons designed to boost retention, confidence and love for the language.":
@@ -957,7 +957,7 @@ NEW FILES START HERE
 "Strong focus on understanding, not memorisation alone":            "تركيز قوي على الفهم لا الحفظ وحده",
 "Interactive classes with real student engagement":                 "فصول تفاعلية بمشاركة حقيقية من الطلاب",
 "Flexible online learning environment":                             "بيئة تعلم إلكتروني مرنة",
-"Internationally recognised certificates":                          "شهادات معترف بها دوليًا",
+"Certificate of Completion issued by Al-Bayan after successful programme completion": "شهادة إتمام صادرة عن معهد البيان بعد إكمال البرنامج بنجاح",
 
 // WHO CAN JOIN
 "Who Can Join": "من يمكنه الانضمام؟",
