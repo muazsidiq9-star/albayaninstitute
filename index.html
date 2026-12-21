@@ -12,6 +12,7 @@
 
   <!-- Twitter Card -->
   
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="master.css">
   <link rel="stylesheet" href="home.css">
@@ -62,8 +63,8 @@
        HERO SECTION
   ================================================ -->
   <header class="home-header">
-    <video class="hero-video" autoplay muted loop playsinline>
-      <source src="background-all.mp4" type="video/mp4">
+    <video class="hero-video" autoplay muted loop playsinline preload="none" poster="background-all.jpg">
+      <source data-src="background-all.mp4" type="video/mp4">
     </video>
     <div class="hero-overlay"></div>
 
@@ -394,6 +395,26 @@
         });
         wrap.appendChild(btn);
       });
+    })();
+  </script>
+  <script>
+    (function () {
+      const video = document.querySelector(".hero-video");
+      const source = video && video.querySelector("source[data-src]");
+      if (!source) return;
+
+      const desktop = window.matchMedia("(min-width: 769px)").matches;
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      // On smaller screens, keep the poster and avoid downloading the background video.
+      if (!desktop || reducedMotion) {
+        video.removeAttribute("autoplay");
+        return;
+      }
+
+      source.src = source.dataset.src;
+      source.removeAttribute("data-src");
+      video.load();
     })();
   </script>
   <script src="translate.js"></script>
