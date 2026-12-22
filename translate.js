@@ -3716,7 +3716,12 @@ ar: {
 "Choose the right starting point": "اختر نقطة البداية المناسبة",
 "New to Arabic? Start with": "هل أنت جديد في تعلّم العربية؟ ابدأ بالمستوى",
 "If you can already identify Arabic letters, explore": "وإذا كنت تتعرّف على الحروف العربية بالفعل، فاستكشف المستوى",
-"You can review each programme below before registering.": "يمكنك مراجعة تفاصيل كل برنامج أدناه قبل التسجيل."
+"You can review each programme below before registering.": "يمكنك مراجعة تفاصيل كل برنامج أدناه قبل التسجيل.",
+
+    "Home": "الرئيسية",
+    "Courses": "المقررات",
+    "Related Courses": "مقررات ذات صلة",
+    "Explore related programmes in the Al-Bayan course directory.": "استكشف البرامج ذات الصلة في دليل مقررات معهد البيان."
 
 };
 // ================================
