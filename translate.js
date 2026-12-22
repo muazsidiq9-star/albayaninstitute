@@ -3766,7 +3766,7 @@ ar: {
     "Is a specific textbook required?": "هَلْ يَلْزَمُ كِتَابٌ مُعَيَّنٌ؟",
     "No specific textbook is currently prescribed. Learning is guided through structured instruction and recitation practice.": "لَا يُعْتَمَدُ حَالِيًّا كِتَابٌ مُعَيَّنٌ لِلْمُقَرَّرِ؛ وَيَجْرِي التَّعَلُّمُ مِنْ خِلَالِ تَعْلِيمٍ مُنَظَّمٍ وَتَدْرِيبٍ عَلَى التِّلَاوَةِ.",
     "Does the programme include practical recitation?": "هَلْ يَشْمَلُ الْبَرْنَامَجُ التَّطْبِيقَ الْعَمَلِيَّ فِي التِّلَاوَةِ؟",
-    "Yes. Students apply the rules during guided Qur'anic recitation as they progress through the programme.": "نَعَمْ. يُطَبِّقُ الطُّلَّابُ الْأَحْكَامَ أَثْنَاءَ تِلَاوَةِ الْقُرْآنِ الْكَرِيمِ تَحْتَ الْإِرْشَادِ، مَعَ تَقَدُّمِهِمْ فِي الْبَرْنَامَجِ.",,
+    "Yes. Students apply the rules during guided Qur'anic recitation as they progress through the programme.": "نَعَمْ. يُطَبِّقُ الطُّلَّابُ الْأَحْكَامَ أَثْنَاءَ تِلَاوَةِ الْقُرْآنِ الْكَرِيمِ تَحْتَ الْإِرْشَادِ، مَعَ تَقَدُّمِهِمْ فِي الْبَرْنَامَجِ.",
 
     "Learning Centre": "مَرْكَزُ تَعَلُّمِ اللُّغَةِ الْعَرَبِيَّةِ",
     "Learn step by step": "تَعَلَّمْ خُطْوَةً خُطْوَةً",
