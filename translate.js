@@ -3785,6 +3785,9 @@ ar: {
     "Turn what you learn into a guided study plan": "حَوِّلْ مَا تَتَعَلَّمُهُ إِلَى خُطَّةٍ دِرَاسِيَّةٍ مُوَجَّهَةٍ",
     "Explore Al-Bayan's online programmes and find the appropriate starting point for your current Arabic level.": "اِسْتَكْشِفْ بَرَامِجَ مَعْهَدِ الْبَيَانِ عَبْرَ الْإِنْتَرْنِتِ، وَحَدِّدِ الْبِدَايَةَ الْمُنَاسِبَةَ لِمُسْتَوَاكَ الْحَالِيِّ فِي اللُّغَةِ الْعَرَبِيَّةِ.",
     "View courses": "عَرْضُ الْمُقَرَّرَاتِ",
+    "Alphabet lesson": "دَرْسُ الْأَبْجَدِيَّةِ",
+    "A clear introduction to the 28 Arabic letters, their sounds, connected forms, short vowels and first reading practice.": "مُقَدِّمَةٌ وَاضِحَةٌ إِلَى الْحُرُوفِ الْعَرَبِيَّةِ الْـ٢٨ وَأَصْوَاتِهَا وَأَشْكَالِهَا عِنْدَ الْوَصْلِ وَالْحَرَكَاتِ الْقَصِيرَةِ وَأَوَّلِ تَدْرِيبَاتِ الْقِرَاءَةِ.",
+    "Read the lesson": "اِقْرَأِ الدَّرْسَ",
     "Beginner Arabic guide": "دَلِيلُ الْعَرَبِيَّةِ لِلْمُبْتَدِئِينَ",
     "In this guide": "فِي هٰذَا الدَّلِيلِ",
     "Explore more learning resources": "اِسْتَكْشِفْ مَزِيدًا مِنْ مَوَارِدِ التَّعَلُّمِ",
@@ -3889,9 +3892,20 @@ function translate(lang) {
   // TEXT ELEMENTS
   // =========================
   document.querySelectorAll(
-    "[data-i18n], p, i, h1, h2, h3, h4, span, strong, a, li, button, label, summary, data-i18n, small, em, div, td, th, caption, option, data-translate, data-i18n-title, data-i18n-placeholder, data-i18n-value, data-i18n-textarea"
+    "[data-i18n], [data-translate], p, i, h1, h2, h3, h4, span, strong, a, li, button, label, summary, data-i18n, small, em, div, td, th, caption, option, data-i18n-title, data-i18n-placeholder, data-i18n-value, data-i18n-textarea"
   ).forEach(el => {
 if (el.dataset.noTranslate === "true") return;
+if (el.hasAttribute("data-translate")) {
+  const key = el.getAttribute("data-translate");
+  const textNodes = [...el.childNodes].filter(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim());
+  if (textNodes.length === 1) {
+    const node = textNodes[0];
+    if (el.dataset.originalTranslateText === undefined) el.dataset.originalTranslateText = node.textContent;
+    const original = el.dataset.originalTranslateText;
+    node.textContent = (lang === "ar") ? (DICT[key] || DICT[original.trim()] || original.trim()) : original;
+    return;
+  }
+}
 if (el.dataset.i18n) {
   const key = el.dataset.i18n;
   if (!el.dataset.original) el.dataset.original = el.textContent.trim();

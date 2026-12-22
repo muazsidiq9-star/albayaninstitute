@@ -10,3 +10,17 @@
 @media(max-width:800px){.lc-grid{grid-template-columns:1fr}.lc-article-layout{grid-template-columns:1fr;gap:24px}.lc-toc{position:static;display:grid;grid-template-columns:1fr 1fr}.lc-toc strong{grid-column:1/-1}.lc-pathway{align-items:flex-start;flex-direction:column}}
 @media(max-width:560px){.lc-hero{padding:65px 18px}.lc-main{padding:40px 16px 56px}.lc-card{padding:21px;gap:15px;flex-direction:column}.lc-pathway{padding:23px}.lc-article-wrap{padding:22px 16px 56px}.lc-toc{grid-template-columns:1fr}.lc-skill-grid{grid-template-columns:1fr}.lc-article{font-size:.97rem}.lc-article h2{font-size:1.35rem}}
 @media(prefers-reduced-motion:reduce){.lc-button{transition:none}.lc-button:hover{transform:none}}
+
+/* Learning Centre alphabet charts */
+.lc-table-wrap{width:100%;overflow-x:auto;margin:20px 0 26px;border:1px solid var(--border-light);border-radius:13px;background:var(--card-color)}
+.lc-letter-table{width:100%;border-collapse:collapse;min-width:480px}
+.lc-letter-table th,.lc-letter-table td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--border-light);vertical-align:middle}
+.lc-letter-table th{font-size:.86rem;color:var(--primary);background:var(--primary-xlight);font-weight:800}
+.lc-letter-table tr:last-child td{border-bottom:0}
+.lc-letter-table .lc-arabic-letter{font-family:serif;font-size:1.65rem;font-weight:700;text-align:center;direction:rtl;min-width:72px}
+.lc-letter-table td{font-size:.92rem}
+.lc-forms-table .lc-arabic-letter{font-size:1.9rem}
+.lc-letter-strip{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;padding:18px;margin:18px 0 24px;border:1px solid var(--border-light);border-radius:13px;background:var(--card-color);direction:rtl}
+.lc-letter-strip span{font-family:serif;font-size:2.2rem;font-weight:700;color:var(--primary);min-width:42px;text-align:center}
+html[dir="rtl"] .lc-letter-table th,html[dir="rtl"] .lc-letter-table td{text-align:right}
+html[dir="rtl"] .lc-letter-table .lc-arabic-letter{text-align:center}
