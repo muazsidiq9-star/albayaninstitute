@@ -3684,6 +3684,40 @@ ar: {
     "Study Level 1 Tafseer, covering Al-Istiʿādhah, Al-Basmalah, Al-Fātiḥah, and Sūrahs Al-ʿAṣr through An-Nās.": "ادرس التفسير للمستوى الأول، ويشمل الاستعاذة والبسملة وسورة الفاتحة والسور من العصر إلى الناس.",
 
 
+
+/* ===== HOMEPAGE FAQ AND COURSE DISCOVERY ===== */
+"Explore Courses": "استكشف المقررات",
+"Helpful Answers": "إجابات مفيدة",
+"Frequently Asked Questions": "الأسئلة الشائعة",
+"Quick answers to common questions about learning with Al-Bayan.": "إجابات موجزة عن الأسئلة الشائعة حول التعلّم في معهد البيان.",
+"Can I learn Arabic from scratch at Al-Bayan?": "هل يمكنني تعلّم اللغة العربية من الصفر في معهد البيان؟",
+"Yes. Our Preliminary Arabic Reading and Writing programme starts with the Arabic alphabet, so no previous Arabic knowledge is required.": "نعم. يبدأ برنامج القراءة والكتابة التمهيدي بتعليم الحروف العربية، ولذلك لا يُشترط وجود معرفة سابقة باللغة العربية.",
+"Explore the Preliminary programme": "استكشف البرنامج التمهيدي",
+"Do I need to know the Arabic alphabet before joining Beginner?": "هل يجب أن أعرف الحروف العربية قبل الالتحاق بالمستوى المبتدئ؟",
+"Yes. Beginner students should already be able to identify the Arabic letters. If you are starting from zero, begin with our Preliminary programme.": "نعم. ينبغي لطالب المستوى المبتدئ أن يكون قادرًا على التعرّف على الحروف العربية. وإذا كنت تبدأ من الصفر، فابدأ ببرنامجنا التمهيدي.",
+"Preliminary Arabic Reading and Writing programme": "برنامج القراءة والكتابة باللغة العربية – المستوى التمهيدي",
+"Are Al-Bayan classes conducted online?": "هل تُقام دروس معهد البيان عبر الإنترنت؟",
+"Yes. Al-Bayan provides online learning, allowing students to take part in classes from different locations.": "نعم. يوفّر معهد البيان التعليم عبر الإنترنت، مما يتيح للطلاب المشاركة في الدروس من أماكن مختلفة.",
+"What courses are currently available?": "ما المقررات المتاحة حاليًا؟",
+"Our course directory shows the programmes currently available and clearly marks courses that are coming soon. Visit the": "يعرض دليل المقررات البرامج المتاحة حاليًا، ويوضّح المقررات التي ستُتاح قريبًا. تفضّل بزيارة",
+"Courses page": "صفحة المقررات",
+"for the latest details.": "للاطّلاع على أحدث التفاصيل.",
+"Will I receive a certificate after completing my programme?": "هل سأحصل على شهادة بعد إكمال برنامجي؟",
+"Yes. Al-Bayan issues a Certificate of Completion to students who successfully complete their programme.": "نعم. يصدر معهد البيان شهادة إتمام للطلاب الذين يُكملون برامجهم بنجاح.",
+"Can students join from other countries?": "هل يمكن للطلاب من دول أخرى الالتحاق بالمعهد؟",
+"Our online learning community includes students from more than ten countries. Contact the institute if you need guidance about joining from your location.": "يضم مجتمعنا التعليمي عبر الإنترنت طلابًا من أكثر من عشر دول. تواصل مع المعهد إذا كنت بحاجة إلى إرشادات بشأن الالتحاق من بلدك.",
+"Contact Al-Bayan": "تواصل مع معهد البيان",
+"How do I register?": "كيف يمكنني التسجيل؟",
+"You can begin through our": "يمكنك البدء من خلال",
+"online registration portal": "بوابة التسجيل الإلكترونية",
+"View All Courses": "عرض جميع المقررات",
+"Register Now": "سجّل الآن",
+"Explore Our Courses": "استكشف مقرراتنا",
+"Choose the right starting point": "اختر نقطة البداية المناسبة",
+"New to Arabic? Start with": "هل أنت جديد في تعلّم العربية؟ ابدأ بالمستوى",
+"If you can already identify Arabic letters, explore": "وإذا كنت تتعرّف على الحروف العربية بالفعل، فاستكشف المستوى",
+"You can review each programme below before registering.": "يمكنك مراجعة تفاصيل كل برنامج أدناه قبل التسجيل."
+
 };
 // ================================
 // STATE (MOVE THIS UP)
