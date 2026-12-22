@@ -495,3 +495,10 @@ html, body { overflow-x: hidden; }
   .card-actions { flex-direction: column; }
   .btn-explore, .btn-register, .btn-unavailable { width: 100%; justify-content: center; }
 }
+
+
+.course-guidance { max-width: 900px; margin: 22px auto 0; padding: 22px 24px; text-align: center; background: var(--surface-color); border: 1px solid var(--border-light); border-radius: 14px; }
+.course-guidance h2 { margin: 0 0 8px; color: var(--text-color); font-size: 1.25rem; }
+.course-guidance p { margin: 0; color: var(--text-muted); line-height: 1.7; }
+.course-guidance a { color: var(--primary); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 480px) { .course-guidance { margin: 18px 14px 0; padding: 18px 16px; } }

@@ -391,3 +391,7 @@ html, body {
     gap: 8px;
   }
 }
+
+.about-cta .about-courses-link { margin-left: 10px; background: transparent; color: #fff; border: 2px solid rgba(255,255,255,0.75); }
+.about-cta .about-courses-link:hover { background: rgba(255,255,255,0.12); border-color: #fff; }
+@media (max-width: 480px) { .about-cta .about-courses-link { margin: 12px 0 0; } }
