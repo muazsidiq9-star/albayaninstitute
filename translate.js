@@ -3578,6 +3578,26 @@ ar: {
 
 },
 
+    // ===== CONVERSATIONAL ARABIC COURSE TRANSLATIONS =====
+    "Practise Arabic dialogues in live, teacher-guided classes using العربية بين يديك, from the first part of the series through to the final part.": "تدرّب على الحوارات العربية في دروس مباشرة بإشراف المعلم، باستخدام سلسلة العربية بين يديك، من الجزء الأول إلى الجزء الأخير.",
+    "Al-Bayan's Conversational Arabic classes use العربية بين يديك (Al-'Arabiyyah Bayna Yadayk) in sequence, beginning with the first part and progressing through the complete series. Lessons take place in live classes where the teacher guides students through the dialogues using the teacher's guide. Students practise the conversations with the teacher and with one another.": "تستخدم دروس المحادثة العربية في معهد البيان سلسلة العربية بين يديك بترتيبها، بدءًا من الجزء الأول والتدرّج حتى إكمال السلسلة. وتُعقد الدروس مباشرة، حيث يوجّه المعلم الطلاب في دراسة الحوارات مستعينًا بدليل المعلم. ويتدرّب الطلاب على المحادثات مع المعلم بعضهم مع بعض.",
+    "Sequential Study of the Complete Series": "دراسة السلسلة كاملةً بالتدرّج",
+    "Students work through العربية بين يديك (Al-'Arabiyyah Bayna Yadayk) in order, starting from the first part and continuing through to the final part of the series.": "يدرس الطلاب سلسلة العربية بين يديك بالترتيب، بدءًا من الجزء الأول ومواصلةً حتى الجزء الأخير من السلسلة.",
+    "Understanding the Dialogues": "فهم الحوارات",
+    "Class time focuses on the conversations presented in the textbook, helping students follow the dialogue and understand how the Arabic expressions are used in context.": "يركّز وقت الدرس على المحادثات الواردة في الكتاب، لمساعدة الطلاب على متابعة الحوار وفهم كيفية استعمال التعبيرات العربية في سياقها.",
+    "Teacher-Guided Dialogue Practice": "التدريب على الحوار بإشراف المعلم",
+    "The teacher leads students through the textbook dialogues and uses the accompanying teacher's guide to support classroom practice.": "يقود المعلم الطلاب في التدريب على حوارات الكتاب، ويستعين بدليل المعلم المصاحب لدعم التطبيق داخل الصف.",
+    "Live Speaking Practice": "التدريب الشفهي المباشر",
+    "Students practise the dialogues aloud with the teacher during live lessons, building confidence in spoken Arabic through guided conversation.": "يتدرّب الطلاب على أداء الحوارات شفهيًا مع المعلم أثناء الدروس المباشرة، وينمّون ثقتهم في التحدث بالعربية من خلال المحادثة الموجّهة.",
+    "Partner and Classmate Practice": "التدريب مع الزملاء",
+    "Students take part in dialogue practice with one another, taking conversational turns and using the textbook conversations in a live class setting.": "يشارك الطلاب بعضهم بعضًا في التدريب على الحوارات، ويتبادلون أدوار الحديث مستخدمين محادثات الكتاب في بيئة الدرس المباشر.",
+    "Building Practical Communication": "تنمية مهارات التواصل العملي",
+    "Through repeated, guided practice of the dialogues across the series, students develop greater familiarity and confidence in using Arabic in conversation.": "من خلال التكرار والتدريب الموجّه على حوارات السلسلة، يكتسب الطلاب إلمامًا أكبر باللغة العربية وثقةً في استخدامها أثناء المحادثة.",
+    "Textbook &amp; Learning Resources": "الكتاب الدراسي والمواد التعليمية",
+    "Main textbook series: العربية بين يديك (Al-'Arabiyyah Bayna Yadayk), studied sequentially from the first part through to the final part. The accompanying teacher's guide supports live classroom dialogue practice.": "السلسلة التعليمية الأساسية هي العربية بين يديك، وتُدرس بالتسلسل من الجزء الأول إلى الجزء الأخير. ويُستخدم دليل المعلم المصاحب لدعم التدريب على الحوارات في الدروس المباشرة.",
+    "Build Your Arabic Communication Skills": "نمِّ مهاراتك في التواصل باللغة العربية",
+    "Develop confidence in spoken Arabic through teacher-guided dialogues and practice conversations with classmates in live lessons.": "نمِّ ثقتك في التحدث باللغة العربية من خلال الحوارات بإشراف المعلم والتدريب على المحادثة مع الزملاء في الدروس المباشرة.",
+
 };
 // ================================
 // STATE (MOVE THIS UP)
