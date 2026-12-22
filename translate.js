@@ -3766,7 +3766,30 @@ ar: {
     "Is a specific textbook required?": "هَلْ يَلْزَمُ كِتَابٌ مُعَيَّنٌ؟",
     "No specific textbook is currently prescribed. Learning is guided through structured instruction and recitation practice.": "لَا يُعْتَمَدُ حَالِيًّا كِتَابٌ مُعَيَّنٌ لِلْمُقَرَّرِ؛ وَيَجْرِي التَّعَلُّمُ مِنْ خِلَالِ تَعْلِيمٍ مُنَظَّمٍ وَتَدْرِيبٍ عَلَى التِّلَاوَةِ.",
     "Does the programme include practical recitation?": "هَلْ يَشْمَلُ الْبَرْنَامَجُ التَّطْبِيقَ الْعَمَلِيَّ فِي التِّلَاوَةِ؟",
-    "Yes. Students apply the rules during guided Qur'anic recitation as they progress through the programme.": "نَعَمْ. يُطَبِّقُ الطُّلَّابُ الْأَحْكَامَ أَثْنَاءَ تِلَاوَةِ الْقُرْآنِ الْكَرِيمِ تَحْتَ الْإِرْشَادِ، مَعَ تَقَدُّمِهِمْ فِي الْبَرْنَامَجِ.",
+    "Yes. Students apply the rules during guided Qur'anic recitation as they progress through the programme.": "نَعَمْ. يُطَبِّقُ الطُّلَّابُ الْأَحْكَامَ أَثْنَاءَ تِلَاوَةِ الْقُرْآنِ الْكَرِيمِ تَحْتَ الْإِرْشَادِ، مَعَ تَقَدُّمِهِمْ فِي الْبَرْنَامَجِ.",,
+
+    "Learning Centre": "مَرْكَزُ تَعَلُّمِ اللُّغَةِ الْعَرَبِيَّةِ",
+    "Learn step by step": "تَعَلَّمْ خُطْوَةً خُطْوَةً",
+    "Arabic Learning Centre": "مَرْكَزُ تَعَلُّمِ اللُّغَةِ الْعَرَبِيَّةِ",
+    "Clear, practical guides to help you build your Arabic skills with confidence — from your first letters to deeper language study.": "أَدِلَّةٌ وَاضِحَةٌ وَعَمَلِيَّةٌ تُسَاعِدُكَ عَلَى تَطْوِيرِ مَهَارَاتِكَ فِي اللُّغَةِ الْعَرَبِيَّةِ بِثِقَةٍ، مِنَ الْحُرُوفِ الْأُولَى إِلَى الدِّرَاسَةِ اللُّغَوِيَّةِ الْمُتَقَدِّمَةِ.",
+    "Explore Al-Bayan Courses": "اِسْتَكْشِفْ مُقَرَّرَاتِ مَعْهَدِ الْبَيَانِ",
+    "Learn with purpose": "تَعَلَّمْ بِهَدَفٍ",
+    "Resources for every stage of your Arabic journey": "مَصَادِرُ تَعَلُّمٍ لِكُلِّ مَرْحَلَةٍ مِنْ رِحْلَتِكَ فِي اللُّغَةِ الْعَرَبِيَّةِ",
+    "Whether you are starting with the Arabic alphabet or strengthening your grammar, use these guides to understand what to learn, how to practise and which next step may suit you.": "سَوَاءٌ أَكُنْتَ تَبْدَأُ بِالْحُرُوفِ الْعَرَبِيَّةِ أَمْ تُعَزِّزُ مَعْرِفَتَكَ بِالنَّحْوِ، فَاسْتَفِدْ مِنْ هٰذِهِ الْأَدِلَّةِ لِمَعْرِفَةِ مَا تَتَعَلَّمُهُ، وَكَيْفَ تَتَدَرَّبُ، وَمَا الْخُطْوَةُ التَّالِيَةُ الْمُنَاسِبَةُ لَكَ.",
+    "Beginner guide": "دَلِيلٌ لِلْمُبْتَدِئِينَ",
+    "A practical learning path covering goals, the Arabic script, pronunciation, vocabulary, grammar and regular practice.": "مَسَارٌ عَمَلِيٌّ لِلتَّعَلُّمِ يَشْمَلُ الْأَهْدَافَ، وَالْكِتَابَةَ الْعَرَبِيَّةَ، وَالنُّطْقَ، وَالْمُفْرَدَاتِ، وَالْقَوَاعِدَ، وَالْمُمَارَسَةَ الْمُنْتَظِمَةَ.",
+    "Read the guide": "اِقْرَأِ الدَّلِيلَ",
+    "More learning guides are coming": "أَدِلَّةٌ تَعْلِيمِيَّةٌ أُخْرَى قَادِمَةٌ",
+    "Upcoming topics include the Arabic alphabet, reading practice, vocabulary building and the foundations of Nahw and Sarf.": "تَشْمَلُ الْمَوْضُوعَاتُ الْقَادِمَةُ الْحُرُوفَ الْعَرَبِيَّةَ، وَتَدْرِيبَ الْقِرَاءَةِ، وَبِنَاءَ الْمُفْرَدَاتِ، وَأُسُسَ النَّحْوِ وَالصَّرْفِ.",
+    "Ready for structured learning?": "هَلْ أَنْتَ مُسْتَعِدٌّ لِتَعَلُّمٍ مُنَظَّمٍ؟",
+    "Turn what you learn into a guided study plan": "حَوِّلْ مَا تَتَعَلَّمُهُ إِلَى خُطَّةٍ دِرَاسِيَّةٍ مُوَجَّهَةٍ",
+    "Explore Al-Bayan's online programmes and find the appropriate starting point for your current Arabic level.": "اِسْتَكْشِفْ بَرَامِجَ مَعْهَدِ الْبَيَانِ عَبْرَ الْإِنْتَرْنِتِ، وَحَدِّدِ الْبِدَايَةَ الْمُنَاسِبَةَ لِمُسْتَوَاكَ الْحَالِيِّ فِي اللُّغَةِ الْعَرَبِيَّةِ.",
+    "View courses": "عَرْضُ الْمُقَرَّرَاتِ",
+    "Beginner Arabic guide": "دَلِيلُ الْعَرَبِيَّةِ لِلْمُبْتَدِئِينَ",
+    "In this guide": "فِي هٰذَا الدَّلِيلِ",
+    "Explore more learning resources": "اِسْتَكْشِفْ مَزِيدًا مِنْ مَوَارِدِ التَّعَلُّمِ",
+    "How to Learn Arabic: A Step-by-Step Guide for Beginners": "كَيْفَ تَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ: دَلِيلٌ تَدْرِيجِيٌّ لِلْمُبْتَدِئِينَ"
+
   
 
 };
