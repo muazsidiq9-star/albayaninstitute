@@ -3791,7 +3791,7 @@ ar: {
     "Beginner Arabic guide": "دَلِيلُ الْعَرَبِيَّةِ لِلْمُبْتَدِئِينَ",
     "In this guide": "فِي هٰذَا الدَّلِيلِ",
     "Explore more learning resources": "اِسْتَكْشِفْ مَزِيدًا مِنْ مَوَارِدِ التَّعَلُّمِ",
-    "How to Learn Arabic: A Step-by-Step Guide for Beginners": "كَيْفَ تَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ: دَلِيلٌ تَدْرِيجِيٌّ لِلْمُبْتَدِئِينَ"
+    "How to Learn Arabic: A Step-by-Step Guide for Beginners": "كَيْفَ تَتَعَلَّمُ اللُّغَةَ الْعَرَبِيَّةَ: دَلِيلٌ تَدْرِيجِيٌّ لِلْمُبْتَدِئِينَ",
 
   
 
