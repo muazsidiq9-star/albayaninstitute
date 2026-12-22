@@ -395,3 +395,14 @@ html, body {
 .about-cta .about-courses-link { margin-left: 10px; background: transparent; color: #fff; border: 2px solid rgba(255,255,255,0.75); }
 .about-cta .about-courses-link:hover { background: rgba(255,255,255,0.12); border-color: #fff; }
 @media (max-width: 480px) { .about-cta .about-courses-link { margin: 12px 0 0; } }
+
+/* ABOUT PAGE — expanded institutional information */
+.about-facts-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:22px 0 8px}
+.about-fact{min-width:0;padding:20px;border:1px solid var(--border-light);border-radius:12px;background:var(--surface-color)}
+.about-fact>i{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;margin-bottom:12px;border-radius:10px;background:var(--primary-light);color:var(--primary-dark);font-size:1rem}
+.about-fact h3{margin:0 0 8px;color:var(--text-color);font-size:1rem}
+.about-fact p{margin:0;color:var(--text-muted);font-size:.9rem;line-height:1.7;text-align:left}
+.about-more-link{margin-top:20px}.about-more-link a{color:var(--primary);font-weight:700;text-underline-offset:4px}
+.level-badge.preliminary{background:#e0e7ff;color:#3730a3}
+html[dir=rtl] .about-fact p,html[dir=rtl] .about-more-link{text-align:right}
+@media(max-width:600px){.about-facts-grid{grid-template-columns:1fr}.about-fact{padding:17px}}
