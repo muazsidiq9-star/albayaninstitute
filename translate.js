@@ -3815,7 +3815,7 @@ function translate(lang) {
   // TEXT ELEMENTS
   // =========================
   document.querySelectorAll(
-    "[data-i18n], p, i, h1, h2, h3, h4, span, strong, a, li, button, label, data-i18n, small, em, div, td, th, caption, option, data-translate, data-i18n-title, data-i18n-placeholder, data-i18n-value, data-i18n-textarea"
+    "[data-i18n], p, i, h1, h2, h3, h4, span, strong, a, li, button, label, summary, data-i18n, small, em, div, td, th, caption, option, data-translate, data-i18n-title, data-i18n-placeholder, data-i18n-value, data-i18n-textarea"
   ).forEach(el => {
 if (el.dataset.noTranslate === "true") return;
 if (el.dataset.i18n) {
