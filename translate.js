@@ -3795,6 +3795,32 @@ ar: {
 
   
 
+    // About page institutional profile and learning information
+    "Online Classes": "الدُّرُوسُ عَبْرَ الْإِنْتَرْنِتِ",
+    "Learning Centre": "مَرْكَزُ التَّعَلُّمِ",
+    "Preliminary": "التَّمْهِيدِيُّ",
+    "Live group lessons and individually arranged private classes": "دُرُوسٌ جَمَاعِيَّةٌ مُبَاشِرَةٌ وَدُرُوسٌ خَاصَّةٌ تُنَظَّمُ فَرْدِيًّا",
+    "A certificate for each successfully completed level, with an additional certificate for the full Beginner-to-Advanced programme": "شَهَادَةٌ عَنْ كُلِّ مُسْتَوًى يُتِمُّهُ الطَّالِبُ بِنَجَاحٍ، وَشَهَادَةٌ إِضَافِيَّةٌ لِلْبَرْنَامَجِ الْكَامِلِ مِنَ الْمُبْتَدِئِ إِلَى الْمُتَقَدِّمِ",
+    "How Learning Works": "كَيْفَ يَسِيرُ التَّعَلُّمُ",
+    "Al-Bayan combines live interactive lessons with prepared learning materials and opportunities to review class recordings. General group classes take place from Friday to Sunday through Telegram and Google Meet. Some one-to-one private lessons are conducted through WhatsApp, with schedules agreed individually.": "يَجْمَعُ مَعْهَدُ الْبَيَانِ بَيْنَ الدُّرُوسِ التَّفَاعُلِيَّةِ الْمُبَاشِرَةِ وَالْمَوَادِّ التَّعْلِيمِيَّةِ الْمُعَدَّةِ وَإِمْكَانِيَّةِ مُرَاجَعَةِ تَسْجِيلَاتِ الْحِصَصِ. تُقَامُ الدُّرُوسُ الْجَمَاعِيَّةُ مِنَ الْجُمُعَةِ إِلَى الْأَحَدِ عَبْرَ تِلِغْرَام وَجُوجِل مِيت. وَتُقَدَّمُ بَعْضُ الدُّرُوسِ الْخَاصَّةِ الْفَرْدِيَّةِ عَبْرَ وَاتْسَاب، وَيُتَّفَقُ عَلَى مَوَاعِيدِهَا بِشَكْلٍ فَرْدِيٍّ.",
+    "Regular Group Schedule": "جَدْوَلُ الدُّرُوسِ الْجَمَاعِيَّةِ",
+    "Group lessons run three days weekly, Friday to Sunday, usually for no more than one hour per session.": "تُقَامُ الدُّرُوسُ الْجَمَاعِيَّةُ ثَلَاثَةَ أَيَّامٍ أُسْبُوعِيًّا، مِنَ الْجُمُعَةِ إِلَى الْأَحَدِ، وَتَسْتَغْرِقُ الْحِصَّةُ عَادَةً سَاعَةً وَاحِدَةً أَوْ أَقَلَّ.",
+    "Multiple Live-Class Platforms": "مَنَصَّاتٌ مُتَعَدِّدَةٌ لِلدُّرُوسِ الْمُبَاشِرَةِ",
+    "Group lessons use Telegram and Google Meet; some private one-to-one lessons take place on WhatsApp.": "تُقَدَّمُ الدُّرُوسُ الْجَمَاعِيَّةُ عَبْرَ تِلِغْرَام وَجُوجِل مِيت، وَتُقَامُ بَعْضُ الدُّرُوسِ الْخَاصَّةِ الْفَرْدِيَّةِ عَبْرَ وَاتْسَاب.",
+    "Learning Materials and Recordings": "الْمَوَادُّ التَّعْلِيمِيَّةُ وَالتَّسْجِيلَاتُ",
+    "Prepared lessons are available through the student portal after monthly tuition payment. Audio and video recordings of live classes are shared on Telegram after each session at no extra charge.": "تُتَاحُ الدُّرُوسُ الْمُعَدَّةُ عَبْرَ بَوَّابَةِ الطَّالِبِ بَعْدَ سَدَادِ الرُّسُومِ الشَّهْرِيَّةِ. وَتُشَارَكُ تَسْجِيلَاتُ الْحِصَصِ الْمُبَاشِرَةِ الصَّوْتِيَّةُ وَالْمَرْئِيَّةُ عَبْرَ تِلِغْرَام بَعْدَ كُلِّ حِصَّةٍ دُونَ رُسُومٍ إِضَافِيَّةٍ.",
+    "Programme Duration": "مُدَّةُ الْبَرْنَامَجِ",
+    "Each level typically takes up to three months. Some learners may complete a level sooner depending on their ability, consistency and progress; this is not guaranteed.": "تَسْتَغْرِقُ دِرَاسَةُ كُلِّ مُسْتَوًى عَادَةً مُدَّةً تَصِلُ إِلَى ثَلَاثَةِ أَشْهُرٍ. وَقَدْ يُتِمُّ بَعْضُ الطُّلَّابِ الْمُسْتَوَى فِي مُدَّةٍ أَقْصَرَ بِحَسَبِ قُدْرَاتِهِمْ وَمُوَاظَبَتِهِمْ وَتَقَدُّمِهِمْ، وَلَا يُضْمَنُ ذٰلِكَ.",
+    "Read how our classes work": "اِقْرَأْ عَنْ كَيْفِيَّةِ سَيْرِ دُرُوسِنَا",
+    "Student Progression and Support": "تَقَدُّمُ الطُّلَّابِ وَدَعْمُهُمْ",
+    "During registration, learners choose a level based on their existing knowledge. The Registrar conducts a brief interview to check that the selected level is suitable. Teachers continue to assess practical ability and progress during lessons, and may recommend a level adjustment where clearly needed.": "أَثْنَاءَ التَّسْجِيلِ، يَخْتَارُ الطُّلَّابُ الْمُسْتَوَى بِحَسَبِ مَعْرِفَتِهِمُ السَّابِقَةِ. وَيُجْرِي الْمُسَجِّلُ مُقَابَلَةً مُخْتَصَرَةً لِلتَّأَكُّدِ مِنْ مُنَاسَبَةِ الْمُسْتَوَى الْمُخْتَارِ. وَيُوَاصِلُ الْمُعَلِّمُونَ تَقْيِيمَ الْقُدْرَةِ الْعَمَلِيَّةِ وَالتَّقَدُّمِ أَثْنَاءَ الدُّرُوسِ، وَقَدْ يُوصُونَ بِتَعْدِيلِ الْمُسْتَوَى عِنْدَ الْحَاجَةِ الْوَاضِحَةِ.",
+    "Students mark attendance through a dedicated attendance link. Progress is assessed through teacher evaluation and computer-based tests and examinations using multiple-choice questions. Successful students progress automatically to the next level without submitting a new registration.": "يُسَجِّلُ الطُّلَّابُ حُضُورَهُمْ مِنْ خِلَالِ رَابِطٍ مُخَصَّصٍ لِلْحُضُورِ. وَيُقَيَّمُ التَّقَدُّمُ مِنْ خِلَالِ تَقْيِيمِ الْمُعَلِّمِ وَالِاخْتِبَارَاتِ وَالِامْتِحَانَاتِ الْحَاسُوبِيَّةِ الَّتِي تَعْتَمِدُ عَلَى أَسْئِلَةِ الِاخْتِيَارِ مِنْ مُتَعَدِّدٍ. وَيَنْتَقِلُ الطُّلَّابُ النَّاجِحُونَ تِلْقَائِيًّا إِلَى الْمُسْتَوَى التَّالِي دُونَ تَقْدِيمِ تَسْجِيلٍ جَدِيدٍ.",
+    "Bursary Office": "مَكْتَبُ الْخَزِينَةِ",
+    "Assists students with tuition and payment-related matters.": "يُسَاعِدُ الطُّلَّابَ فِي شُؤُونِ الرُّسُومِ وَالْمُعَامَلَاتِ الْمَالِيَّةِ.",
+    "Supports registration and admission enquiries.": "يُسَاعِدُ فِي اسْتِفْسَارَاتِ التَّسْجِيلِ وَالْقَبُولِ.",
+    "Academic Affairs": "الشُّؤُونُ الْأَكَادِيمِيَّةُ",
+    "The Academic Affairs Division supports students with academic matters through the Academic Officer.": "يُقَدِّمُ قِسْمُ الشُّؤُونِ الْأَكَادِيمِيَّةِ الدَّعْمَ لِلطُّلَّابِ فِي الْمَسَائِلِ الْأَكَادِيمِيَّةِ مِنْ خِلَالِ الْمَسْؤُولِ الْأَكَادِيمِيِّ",
+
 };
 // ================================
 // STATE (MOVE THIS UP)
