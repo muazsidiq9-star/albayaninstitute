@@ -24,3 +24,41 @@
 .lc-letter-strip span{font-family:serif;font-size:2.2rem;font-weight:700;color:var(--primary);min-width:42px;text-align:center}
 html[dir="rtl"] .lc-letter-table th,html[dir="rtl"] .lc-letter-table td{text-align:right}
 html[dir="rtl"] .lc-letter-table .lc-arabic-letter{text-align:center}
+
+
+/* Consistent right-to-left reading layout for translated Learning Centre articles */
+html[dir="rtl"] .lc-article-header,
+html[dir="rtl"] .lc-article,
+html[dir="rtl"] .lc-article p,
+html[dir="rtl"] .lc-article h2,
+html[dir="rtl"] .lc-article h3,
+html[dir="rtl"] .lc-article li,
+html[dir="rtl"] .lc-article summary,
+html[dir="rtl"] .lc-article-end,
+html[dir="rtl"] .lc-article-meta,
+html[dir="rtl"] .lc-toc {
+  direction: rtl;
+  text-align: right;
+}
+html[dir="rtl"] .lc-article ul,
+html[dir="rtl"] .lc-article ol {
+  padding-right: 24px;
+  padding-left: 0;
+}
+html[dir="rtl"] .lc-article .lc-callout {
+  border-left: 0;
+  border-right: 4px solid var(--primary);
+  border-radius: 13px 0 0 13px;
+}
+html[dir="rtl"] .lc-article-meta i {
+  margin-right: 0;
+  margin-left: 6px;
+}
+html[dir="rtl"] .lc-letter-table th,
+html[dir="rtl"] .lc-letter-table td {
+  text-align: right;
+}
+html[dir="rtl"] .lc-letter-table .lc-arabic-letter {
+  text-align: center;
+  direction: rtl;
+}
