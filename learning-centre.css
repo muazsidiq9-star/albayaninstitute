@@ -62,3 +62,18 @@ html[dir="rtl"] .lc-letter-table .lc-arabic-letter {
   text-align: center;
   direction: rtl;
 }
+
+
+/* Keep Learning Centre article cards readable in Arabic mode */
+html[dir="rtl"] .lc-card-body,
+html[dir="rtl"] .lc-card-body h2,
+html[dir="rtl"] .lc-card-body p {
+  direction: rtl;
+  text-align: right;
+}
+html[dir="rtl"] .lc-card-body .lc-tag {
+  direction: rtl;
+}
+html[dir="rtl"] .lc-card-body .lc-text-link {
+  direction: rtl;
+}
