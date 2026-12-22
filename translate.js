@@ -3662,6 +3662,28 @@ ar: {
     // HTML-escaped heading used by course pages
     "Textbook &amp; Learning Resources": "الكتاب الدراسي والمواد التعليمية",
 
+    // ===== FOLLOW-UP: textbook sections and remaining course-page copy =====
+    "Programme Textbooks and Supporting Studies": "الكتب الدراسية والمقررات المساندة",
+    "دُرُوسُ اللُّغَةِ الْعَرَبِيَّةِ — Durus 1": "دُرُوسُ اللُّغَةِ الْعَرَبِيَّةِ — الجزء الأول",
+    "دُرُوسُ اللُّغَةِ الْعَرَبِيَّةِ — Durus 2": "دُرُوسُ اللُّغَةِ الْعَرَبِيَّةِ — الجزء الثاني",
+    "دُرُوسُ اللُّغَةِ الْعَرَبِيَّةِ — Durus 3": "دُرُوسُ اللُّغَةِ الْعَرَبِيَّةِ — الجزء الثالث",
+    "The main Arabic language textbook for the Beginner level, supporting the development of foundational vocabulary, language structures and comprehension.": "الكتاب الأساسي لتعليم اللغة العربية في المستوى المبتدئ، ويساعد على تنمية المفردات الأساسية والتراكيب اللغوية ومهارات الفهم.",
+    "The core Arabic language textbook for the Intermediate level, building on the foundation established in the Beginner programme.": "الكتاب الأساسي لتعليم اللغة العربية في المستوى المتوسط، ويُكمل الأساس الذي اكتسبه الطالب في برنامج المستوى المبتدئ.",
+    "The core Arabic language textbook for the Advanced level, extending students' knowledge and ability in Arabic.": "الكتاب الأساسي لتعليم اللغة العربية في المستوى المتقدم، ويُوسّع معارف الطلاب وقدراتهم في اللغة العربية.",
+    "كِتَابُ التَّعْبِيرِ — Taʿbīr Book, Level 1": "كِتَابُ التَّعْبِيرِ — كتاب التعبير، المستوى الأول",
+    "Students cover Units 1–3, developing their ability to understand and express ideas in Arabic.": "يدرس الطلاب الوحدات من الأولى إلى الثالثة، وينمّون قدرتهم على فهم الأفكار والتعبير عنها باللغة العربية.",
+    "Students continue with Units 4–6 to develop their Arabic expression and composition.": "يواصل الطلاب دراسة الوحدات من الرابعة إلى السادسة لتنمية مهارات التعبير والإنشاء باللغة العربية.",
+    "Students cover Units 7–10, continuing to strengthen their Arabic expression and composition.": "يدرس الطلاب الوحدات من السابعة إلى العاشرة، مواصلين تعزيز مهارات التعبير والإنشاء باللغة العربية.",
+    "كِتَابُ الْحَدِيثِ — Hadith Book, Level 1": "كِتَابُ الْحَدِيثِ — كتاب الحديث، المستوى الأول",
+    "كِتَابُ الْحَدِيثِ — Hadith Book, Level 2": "كِتَابُ الْحَدِيثِ — كتاب الحديث، المستوى الثاني",
+    "The Intermediate programme uses the first level of the Hadith textbook alongside its Arabic language and expression studies.": "يستخدم برنامج المستوى المتوسط كتاب الحديث للمستوى الأول إلى جانب دراسته للغة العربية والتعبير.",
+    "The Advanced programme uses the second level of the Hadith textbook alongside its advanced Arabic language and expression studies.": "يستخدم برنامج المستوى المتقدم كتاب الحديث للمستوى الثاني إلى جانب دراسته المتقدمة للغة العربية والتعبير.",
+    "Textbook & Learning Resources": "الكتاب الدراسي والمواد التعليمية",
+    "The Level 1 Tafseer textbook covers Al-Istiʿādhah, Al-Basmalah, Sūrah Al-Fātiḥah, and Sūrahs Al-ʿAṣr through An-Nās.": "يتناول كتاب التفسير للمستوى الأول الاستعاذة والبسملة وسورة الفاتحة، والسور من سورة العصر إلى سورة الناس.",
+    "Learn the reported reasons and circumstances of revelation (Asbāb al-Nuzūl) relevant to the Surahs and passages being studied.": "تعرّف على أسباب النزول والظروف الواردة في الروايات والمتعلقة بالسور والمقاطع التي تتم دراستها.",
+    "Study Level 1 Tafseer, covering Al-Istiʿādhah, Al-Basmalah, Al-Fātiḥah, and Sūrahs Al-ʿAṣr through An-Nās.": "ادرس التفسير للمستوى الأول، ويشمل الاستعاذة والبسملة وسورة الفاتحة والسور من العصر إلى الناس.",
+
+
 };
 // ================================
 // STATE (MOVE THIS UP)
