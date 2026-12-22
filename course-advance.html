@@ -43,6 +43,7 @@
       }
     }
   </script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://albayaninstitute.netlify.app/"},{"@type":"ListItem","position":2,"name":"Courses","item":"https://albayaninstitute.netlify.app/courses"},{"@type":"ListItem","position":3,"name":"Advanced Arabic","item":"https://albayaninstitute.netlify.app/course-advance"}]}</script>
 </head>
 <body>
 
@@ -70,6 +71,7 @@
   <!-- PAGE BANNER -->
   <header class="course-banner" style="background-image: url('course-advance.jpg');">
     <div class="course-banner-overlay"></div>
+    <nav class="course-breadcrumb" aria-label="Breadcrumb"><ol><li><a href="index.html" data-translate="Home">Home</a></li><li><a href="courses.html" data-translate="Courses">Courses</a></li><li aria-current="page"><span data-translate="Advanced Arabic">Advanced Arabic</span></li></ol></nav>
     <div class="course-banner-content">
       <img src="logo.png" class="header-logo" alt="Al-Bayan Logo">
       <span class="course-eyebrow">
@@ -211,7 +213,17 @@
     </section>
 
     <!-- CTA STRIP -->
-    <section class="cp-cta-strip fade-in">
+      <section class="cp-related-section" aria-labelledby="relatedCoursesTitle">
+    <h2 class="cp-section-title" id="relatedCoursesTitle"><i class="fa-solid fa-link"></i><span data-translate="Related Courses">Related Courses</span></h2>
+    <p class="cp-related-intro" data-translate="Explore related programmes in the Al-Bayan course directory.">Explore related programmes in the Al-Bayan course directory.</p>
+    <div class="cp-related-grid">
+      <a class="cp-related-card" href="course-nahw.html"><span data-translate="Nahw (Arabic Grammar)">Nahw (Arabic Grammar)</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a class="cp-related-card" href="course-sarf.html"><span data-translate="Sarf (Arabic Morphology)">Sarf (Arabic Morphology)</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+      <a class="cp-related-card" href="course-intermediate.html"><span data-translate="Intermediate Arabic">Intermediate Arabic</span><i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>
+    </div>
+  </section>
+
+<section class="cp-cta-strip fade-in">
       <div class="cp-cta-content">
         <h2 data-translate="Ready to Master Arabic?">Ready to Master Arabic?</h2>
         <p data-translate="Push your Arabic to its peak. Enrol in our advanced programme and achieve the fluency you have always aimed for.">
