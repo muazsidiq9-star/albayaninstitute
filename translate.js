@@ -891,8 +891,6 @@ NEW FILES START HERE
 "Student Video Testimonial": "شَهَادَةٌ مَرْئِيَّةٌ لِطَالِبٍ",
 "Close video": "إِغْلَاقُ الْفِيدْيُو",
 "Nigeria": "نِيجِيرِيَا",
-"Ghana": "غَانَا",
-
 // CTA SECTION
 "Begin Your Arabic Journey Today":              "ابدأ رحلتك العربية اليوم",
 "Join thousands of learners worldwide and take the first step towards understanding the Qur'an and Islamic sciences.":
@@ -2660,7 +2658,7 @@ NEW FILES START HERE
 "Ethiopia": "إثيوبيا",
 "Gabon": "الغابون",
 "Gambia": "غامبيا",
-"Ghana": "غانا",
+"Ghana": "غَانَا",
 "Guinea": "غينيا",
 "Guinea-Bissau": "غينيا بيساو",
 "Ivory Coast": "ساحل العاج",
