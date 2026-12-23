@@ -385,88 +385,34 @@ section > p {
 
 
 /* ============================================================
-   TESTIMONIALS
+   REAL STUDENT VIDEO TESTIMONIALS
 ============================================================ */
-.testimonials {
-  background: var(--surface-color);
-  text-align: center;
-}
-
-.testimonial-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 22px;
-  max-width: 1080px;
-  margin: 0 auto;
-}
-
-.testimonial-card {
-  background: var(--card-color);
-  border: 1px solid var(--border-light);
-  border-radius: 14px;
-  padding: 28px 24px;
-  text-align: left;
-  transition: transform 0.3s, box-shadow 0.3s;
-  opacity: 0;
-  transform: translateY(16px);
-}
-
-.testimonial-card.visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.testimonial-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 14px 32px rgba(0,0,0,0.09);
-}
-
-.quote-icon {
-  font-size: 1.4rem;
-  color: var(--primary-light);
-  margin-bottom: 12px;
-}
-
-.testimonial-card p {
-  font-size: 0.95rem;
-  line-height: 1.7;
-  color: var(--text-color);
-  margin-bottom: 18px;
-  text-align: left;
-  font-style: italic;
-}
-
-.testimonial-author {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.author-avatar {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  background: var(--primary);
-  color: #fff;
-  font-weight: 700;
-  font-size: 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.testimonial-author strong {
-  display: block;
-  font-size: 0.9rem;
-  color: var(--text-color);
-}
-
-.testimonial-author span {
-  font-size: 0.78rem;
-  color: var(--text-muted);
-}
-
+.testimonials { background: var(--surface-color); text-align: center; }
+.testimonials-intro { max-width: 620px; margin: 0 auto 30px; color: var(--text-muted); line-height: 1.65; }
+.testimonial-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(250px,1fr)); gap: 22px; max-width: 1080px; margin: 0 auto; }
+.testimonial-card { display:flex; flex-direction:column; align-items:flex-start; min-width:0; overflow:hidden; background:var(--card-color); border:1px solid var(--border-light); border-radius:14px; padding:0 0 22px; text-align:left; transition:transform .3s,box-shadow .3s; opacity:0; transform:translateY(16px); }
+.testimonial-card.visible { opacity:1; transform:translateY(0); }
+.testimonial-card:hover { transform:translateY(-5px); box-shadow:0 14px 32px rgba(0,0,0,.09); }
+.testimonial-photo { display:block; width:100%; aspect-ratio:4/3; object-fit:cover; object-position:center; background:var(--surface-color); }
+.testimonial-card .quote-icon,.testimonial-card>p,.testimonial-card .testimonial-author,.testimonial-watch-btn { margin-left:22px; margin-right:22px; }
+.testimonial-card .quote-icon { margin-top:20px; margin-bottom:8px; color:var(--primary-light); font-size:1.25rem; }
+.testimonial-card>p { flex:1; margin-top:0; margin-bottom:18px; color:var(--text-color); font-size:.95rem; line-height:1.7; font-style:italic; }
+.testimonial-author { display:flex; align-items:center; margin-bottom:18px; }
+.testimonial-author strong { display:block; color:var(--text-color); font-size:.92rem; }
+.testimonial-author span { display:block; margin-top:3px; color:var(--text-muted); font-size:.8rem; }
+.testimonial-watch-btn { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:42px; padding:10px 15px; border:1px solid var(--primary); border-radius:8px; background:var(--primary); color:#fff; font:inherit; font-size:.86rem; font-weight:700; cursor:pointer; transition:background .2s,transform .2s; }
+.testimonial-watch-btn:hover { background:var(--primary-dark); transform:translateY(-1px); }
+.testimonial-watch-btn:focus-visible,.testimonial-modal-close:focus-visible { outline:3px solid var(--primary-light); outline-offset:3px; }
+.testimonial-video-modal[hidden] { display:none; }
+.testimonial-video-modal { position:fixed; inset:0; z-index:12000; display:flex; align-items:center; justify-content:center; padding:20px; background:rgba(8,12,24,.82); }
+.testimonial-video-panel { width:min(100%,820px); max-height:92vh; overflow:auto; padding:16px; border:1px solid rgba(255,255,255,.16); border-radius:14px; background:var(--card-color); box-shadow:0 24px 70px rgba(0,0,0,.35); }
+.testimonial-video-heading { display:flex; align-items:center; justify-content:space-between; gap:16px; margin-bottom:12px; }
+.testimonial-video-heading h2 { margin:0; color:var(--text-color); font-size:1.1rem; text-align:left; }
+.testimonial-modal-close { flex:0 0 auto; width:38px; height:38px; border:1px solid var(--border-light); border-radius:50%; background:var(--surface-color); color:var(--text-color); font-size:1.6rem; line-height:1; cursor:pointer; }
+.testimonial-video-panel video { display:block; width:100%; max-height:70vh; border-radius:8px; background:#000; }
+@media(max-width:560px) { .testimonial-grid { grid-template-columns:1fr; max-width:420px; } .testimonial-card { padding-bottom:20px; } .testimonial-video-modal { padding:10px; } .testimonial-video-panel { padding:12px; } }
+html[dir="rtl"] .testimonial-card { text-align:right; align-items:stretch; }
+html[dir="rtl"] .testimonial-video-heading h2 { text-align:right; }
 
 /* ============================================================
    CALL TO ACTION SECTION
