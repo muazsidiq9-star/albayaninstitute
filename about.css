@@ -406,3 +406,17 @@ html, body {
 .level-badge.preliminary{background:#e0e7ff;color:#3730a3}
 html[dir=rtl] .about-fact p,html[dir=rtl] .about-more-link{text-align:right}
 @media(max-width:600px){.about-facts-grid{grid-template-columns:1fr}.about-fact{padding:17px}}
+
+
+/* Academic team qualification cards */
+.staff-qualification-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.staff-qualification-grid .about-fact {
+  height: 100%;
+}
+@media (max-width: 700px) {
+  .staff-qualification-grid {
+    grid-template-columns: 1fr;
+  }
+}
