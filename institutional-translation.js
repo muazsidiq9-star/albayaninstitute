@@ -62,6 +62,7 @@ Object.assign(DICT, {
   "Every member of our teaching team has at least three years of teaching experience.": "لِكُلِّ عُضْوٍ مِنْ أَعْضَاءِ فَرِيقِ التَّدْرِيسِ خِبْرَةٌ تَدْرِيسِيَّةٌ لَا تَقِلُّ عَنْ ثَلَاثِ سَنَوَاتٍ.",
   "Learn about our founder": "تَعَرَّفْ عَلَى مُؤَسِّسِنَا",
   "Meet our Founder": "تَعَرَّفْ عَلَى مُؤَسِّسِ الْمَعْهَدِ",
+  "Omodadi Mustafa at Al-Hikmah University's 16th Convocation Ceremony": "أُومُودَادِي مُصْطَفَى فِي حَفْلِ التَّخَرُّجِ السَّادِسَ عَشَرَ بِجَامِعَةِ الْحِكْمَةِ",
   "Payment Account Information": "مَعْلُومَاتُ حِسَابَاتِ الدَّفْعِ",
   "The bank accounts displayed on this page are currently held in the name of Al-Bayan Arabic Institute's founder, Omodadi Mustafa, and are authorised to receive payments for the institute. They are personal account arrangements, not corporate bank accounts. For your security, verify any payment instructions through the institute's official contact channels before making a transfer.": "حِسَابَاتُ الْبُنُوكِ الْمَعْرُوضَةُ فِي هَذِهِ الصَّفْحَةِ مُسَجَّلَةٌ حَالِيًّا بِاسْمِ مُؤَسِّسِ مَعْهَدِ الْبَيَانِ لِلُّغَةِ الْعَرَبِيَّةِ، أُومُودَادِي مُصْطَفَى، وَهِيَ مُعْتَمَدَةٌ لِاسْتِلَامِ مُدْفُوعَاتِ الْمَعْهَدِ. وَهِيَ حِسَابَاتٌ شَخْصِيَّةٌ وَلَيْسَتْ حِسَابَاتٍ مَصْرِفِيَّةً لِشَرِكَةٍ. وَلِسَلَامَتِكُمْ، يُرْجَى التَّحَقُّقُ مِنْ تَعْلِيمَاتِ الدَّفْعِ عَبْرَ قَنَوَاتِ الِاتِّصَالِ الرَّسْمِيَّةِ لِلْمَعْهَدِ قَبْلَ إِجْرَاءِ التَّحْوِيلِ."
 });
