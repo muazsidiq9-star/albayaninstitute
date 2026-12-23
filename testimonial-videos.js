@@ -6,6 +6,7 @@
     const title = document.getElementById("testimonialVideoTitle");
     if (!modal || !player || !title) return;
     const closeButton = modal.querySelector(".testimonial-modal-close");
+    if (closeButton && window.t) closeButton.setAttribute("aria-label", window.t("Close video"));
     let lastTrigger = null;
     let previousBodyOverflow = "";
 
