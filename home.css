@@ -412,6 +412,8 @@ html[dir="rtl"] .testimonial-avatar {
   margin-left: 12px;
 }
 .testimonial-author strong { display:block; color:var(--text-color); font-size:.92rem; }
+.testimonial-rating { display:inline; margin-right:6px; color:#d69e22; font-size:.88em; letter-spacing:1px; white-space:nowrap; vertical-align:baseline; }
+html[dir="rtl"] .testimonial-rating { margin-right:0; margin-left:6px; }
 .testimonial-author span { display:block; margin-top:3px; color:var(--text-muted); font-size:.8rem; }
 .testimonial-watch-btn { display:inline-flex; align-items:center; justify-content:center; gap:9px; min-height:42px; padding:10px 15px; border:1px solid var(--primary); border-radius:8px; background:var(--primary); color:#fff; font:inherit; font-size:.86rem; font-weight:700; cursor:pointer; transition:background .2s,transform .2s; }
 .testimonial-watch-btn:hover { background:var(--primary-dark); transform:translateY(-1px); }
