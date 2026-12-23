@@ -592,3 +592,56 @@ html, body { overflow-x: hidden; }
   color: var(--text-muted);
   word-break: break-all;
 }
+
+/* Transparent disclosure for founder-held payment accounts */
+.payment-account-disclosure {
+  max-width: 1080px;
+  margin: 28px auto 30px;
+  padding: 20px 22px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  border: 1px solid var(--border-light);
+  border-left: 4px solid var(--primary);
+  border-radius: 12px;
+  background: var(--surface-color);
+  color: var(--text-color);
+}
+.payment-disclosure-icon {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--primary-xlight);
+  color: var(--primary);
+  font-size: 1.1rem;
+}
+.payment-account-disclosure h2 {
+  margin: 0 0 7px;
+  font-size: 1.05rem;
+  color: var(--text-color);
+}
+.payment-account-disclosure p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: .92rem;
+  line-height: 1.75;
+}
+html[dir="rtl"] .payment-account-disclosure {
+  border-left: 1px solid var(--border-light);
+  border-right: 4px solid var(--primary);
+}
+@media (max-width: 600px) {
+  .payment-account-disclosure {
+    margin: 20px 14px 24px;
+    padding: 16px;
+    gap: 12px;
+  }
+  .payment-disclosure-icon {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+  }
+}
