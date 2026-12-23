@@ -25,7 +25,7 @@
   max-width: 1120px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: 290px minmax(0, 1fr);
   align-items: center;
   gap: clamp(28px, 5vw, 64px);
 }
