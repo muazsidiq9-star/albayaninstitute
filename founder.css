@@ -224,3 +224,78 @@ html[dir="rtl"] .founder-section-heading span { letter-spacing: 0; }
   .founder-button { transition: none; }
   .founder-button:hover { transform: none; }
 }
+
+
+/* Founder photography: framed editorial portraits */
+.founder-photo-frame {
+  position: relative;
+  margin: 0;
+  overflow: hidden;
+  isolation: isolate;
+}
+.founder-photo-frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.founder-photo-frame-hero {
+  width: min(100%, 270px);
+  height: 340px;
+  justify-self: center;
+  border: 5px solid rgba(255,255,255,.9);
+  border-radius: 48% 48% 22px 22px;
+  background: #e8b8c3;
+  box-shadow: 0 22px 55px rgba(0,0,0,.28), 0 0 0 2px #c6a46a;
+}
+.founder-photo-frame-hero img { object-position: center 28%; }
+.founder-photo-frame-graduation {
+  display: grid;
+  grid-template-columns: minmax(150px, 240px) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  max-width: 680px;
+  margin: 28px auto;
+  padding: 12px;
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  background: var(--surface-color);
+}
+.founder-photo-frame-graduation img {
+  height: 285px;
+  border-radius: 12px;
+  object-position: center 35%;
+}
+.founder-photo-frame-graduation figcaption {
+  padding: 12px;
+  color: var(--text-muted);
+  font-size: .92rem;
+  line-height: 1.7;
+  font-weight: 650;
+}
+.founder-teaching-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(190px, 250px);
+  align-items: center;
+  gap: clamp(22px, 4vw, 42px);
+}
+.founder-photo-frame-secondary {
+  width: 100%;
+  height: 310px;
+  border: 4px solid #fff;
+  border-radius: 46% 46% 16px 16px;
+  background: #e8b8c3;
+  box-shadow: 0 12px 32px rgba(0,0,0,.12), 0 0 0 2px #c6a46a;
+}
+.founder-photo-frame-secondary img { object-position: center 25%; }
+html[dir="rtl"] .founder-photo-frame-graduation { direction: rtl; }
+@media (max-width: 760px) {
+  .founder-photo-frame-hero { width: 190px; height: 245px; }
+  .founder-teaching-layout { grid-template-columns: 1fr; }
+  .founder-photo-frame-secondary { width: min(75%, 230px); height: 280px; margin: 8px auto 0; }
+}
+@media (max-width: 520px) {
+  .founder-photo-frame-graduation { grid-template-columns: 1fr; gap: 8px; }
+  .founder-photo-frame-graduation img { width: 100%; height: 300px; object-position: center 32%; }
+  .founder-photo-frame-graduation figcaption { text-align: center; }
+}
