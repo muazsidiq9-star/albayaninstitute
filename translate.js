@@ -880,32 +880,17 @@ NEW FILES START HERE
 "Hundreds of students have successfully mastered Arabic and Islamic sciences with us.":
   "أتقن مئات الطلاب اللغة العربية والعلوم الإسلامية معنا بنجاح.",
 
-// TESTIMONIALS
-"Student Voices":                               "أصوات الطلاب",
-"What Our Students Say":                        "ماذا يقول طلابنا",
-"I improved my Arabic in just 3 months! The teachers are amazing and very patient.":
-  "لقد تحسّنت في العربية في 3 أشهر فقط! المدرسون رائعون وصبورون جدًا.",
-"Flexible classes and practical lessons make learning fun and easy.":
-  "الحصص المرنة والدروس العملية تجعل التعلم ممتعًا وسهلًا.",
-"The community and support kept me motivated throughout my learning journey.":
-  "المجتمع والدعم أبقاني متحمسًا طوال رحلتي التعليمية.",
-"The Qur'an and Arabic lessons are well-structured and easy to follow. I now feel confident understanding Islamic texts.":
-  "دروس القرآن والعربية منظمة جيدًا وسهلة المتابعة. أشعر الآن بثقة في فهم النصوص الإسلامية.",
-"Nigeria":                                      "نيجيريا",
-"UAE":                                          "الإمارات العربية المتحدة",
-"Egypt":                                        "مصر",
-"United Kingdom":                               "المملكة المتحدة",
-
-"Hafsah":                                         "حفصة",
-"Omar":                                        "عمر",
-"Fatima":                                      "فاطمة",
-"Ahmad":                                     "أحمد",
-
-"H":                                         "ح",
-"O":                                        "ع",
-"F":                                      "ف",
-"A":                                     "أ",
-
+// REAL STUDENT TESTIMONIALS
+"Student Voices": "أَصْوَاتُ الطُّلَّابِ",
+"What Our Students Say": "مَاذَا يَقُولُ طُلَّابُنَا",
+"Real students. Genuine experiences. A journey of learning Arabic.": "طُلَّابٌ حَقِيقِيُّونَ، وَتَجَارِبُ صَادِقَةٌ، وَرِحْلَةٌ فِي تَعَلُّمِ اللُّغَةِ الْعَرَبِيَّةِ.",
+"The lessons are enjoyable, easy and very clear, even if you are a complete beginner.": "الدُّرُوسُ مُمتِعَةٌ وَسَهْلَةٌ وَوَاضِحَةٌ جِدًّا، حَتَّى لِلْمُبْتَدِئِ تَمَامًا.",
+"Now I can read, speak, and understand basic Arabic.": "أَسْتَطِيعُ الْآنَ أَنْ أَقْرَأَ وَأَتَحَدَّثَ وَأَفْهَمَ أَسَاسِيَّاتِ اللُّغَةِ الْعَرَبِيَّةِ.",
+"The lessons are easy and enjoyable, and the teachers are wonderful.": "الدُّرُوسُ سَهْلَةٌ وَمُمْتِعَةٌ، وَالْمُعَلِّمُونَ رَائِعُونَ جِدًّا.",
+"Watch Video Review": "شَاهِدْ تَجْرِبَةَ الطَّالِبِ",
+"Student Video Testimonial": "شَهَادَةٌ مَرْئِيَّةٌ لِطَالِبٍ",
+"Close video": "إِغْلَاقُ الْفِيدْيُو",
+"Nigeria": "نِيجِيرِيَا",
 // CTA SECTION
 "Begin Your Arabic Journey Today":              "ابدأ رحلتك العربية اليوم",
 "Join thousands of learners worldwide and take the first step towards understanding the Qur'an and Islamic sciences.":
@@ -2673,7 +2658,7 @@ NEW FILES START HERE
 "Ethiopia": "إثيوبيا",
 "Gabon": "الغابون",
 "Gambia": "غامبيا",
-"Ghana": "غانا",
+"Ghana": "غَانَا",
 "Guinea": "غينيا",
 "Guinea-Bissau": "غينيا بيساو",
 "Ivory Coast": "ساحل العاج",
