@@ -3833,6 +3833,14 @@ ar: {
     "Academic Affairs": "الشُّؤُونُ الْأَكَادِيمِيَّةُ",
     "The Academic Affairs Division supports students with academic matters through the Academic Officer.": "يُقَدِّمُ قِسْمُ الشُّؤُونِ الْأَكَادِيمِيَّةِ الدَّعْمَ لِلطُّلَّابِ فِي الْمَسَائِلِ الْأَكَادِيمِيَّةِ مِنْ خِلَالِ الْمَسْؤُولِ الْأَكَادِيمِيِّ",
 
+
+    "Explore private lessons": "اِطَّلِعْ عَلَى الدُّرُوسِ الْخَاصَّةِ",
+    "Looking for one-to-one Arabic lessons?": "هَلْ تَبْحَثُ عَنْ دُرُوسٍ خَاصَّةٍ فِي اللُّغَةِ الْعَرَبِيَّةِ؟",
+    "Al-Bayan also offers private one-to-one Arabic lessons, with timing and frequency agreed individually. Learn how private lessons are arranged.": "يُقَدِّمُ مَعْهَدُ الْبَيَانِ أَيْضًا دُرُوسًا خَاصَّةً فَرْدِيَّةً فِي اللُّغَةِ الْعَرَبِيَّةِ، وَيُتَّفَقُ عَلَى مَوَاعِيدِهَا وَعَدَدِهَا بِحَسَبِ ظُرُوفِ كُلِّ طَالِبٍ. تَعَرَّفْ عَلَى كَيْفِيَّةِ تَنْظِيمِ هَذِهِ الدُّرُوسِ.",
+    "Considering private Arabic lessons?": "هَلْ تُفَكِّرُ فِي دُرُوسٍ خَاصَّةٍ لِتَعَلُّمِ اللُّغَةِ الْعَرَبِيَّةِ؟",
+    "Find out how private lessons are arranged, including scheduling and available platforms.": "تَعَرَّفْ عَلَى كَيْفِيَّةِ تَنْظِيمِ الدُّرُوسِ الْخَاصَّةِ، بِمَا فِي ذَلِكَ الْمَوَاعِيدُ وَالْمِنَصَّاتُ الْمُتَاحَةُ.",
+    "View private lesson details": "عَرْضُ تَفَاصِيلِ الدُّرُوسِ الْخَاصَّةِ",
+
 };
 // ================================
 // STATE (MOVE THIS UP)
