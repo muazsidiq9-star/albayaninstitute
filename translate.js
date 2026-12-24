@@ -949,6 +949,8 @@ NEW FILES START HERE
 
 // WHO CAN JOIN
 "Who Can Join": "من يمكنه الانضمام؟",
+"Our four-stage Arabic programme welcomes learners at different starting points. The Preliminary level is for students beginning with no prior knowledge of the Arabic alphabet. Beginner students should already be able to identify the Arabic letters. Intermediate and Advanced levels continue the structured progression. Students also select specialist courses according to their learning interests and suitability.":
+  "يرحّب برنامجنا لتعلّم اللغة العربية، المكوَّن من أربعة مستويات، بالمتعلمين على اختلاف مستوياتهم. المستوى التمهيدي مخصّص للطلاب الذين يبدأون دون معرفة مسبقة بالحروف العربية. ويُشترط في طلاب المستوى المبتدئ أن يكونوا قادرين بالفعل على التعرّف على الحروف العربية. ويواصل المستويان المتوسط والمتقدم مسار التعلّم المنهجي. كما يمكن للطلاب اختيار المقررات التخصصية وفقًا لاهتماماتهم التعليمية ومدى مناسبتها لهم.",
 "Our programs are suitable for beginners with no prior knowledge of Arabic, intermediate learners seeking improvement, and advanced students aiming to strengthen their understanding of grammar and Arabic texts.":
   "برامجنا مناسبة للمبتدئين الذين ليس لديهم معرفة سابقة بالعربية، والمتوسطين الساعين إلى التحسين، والمتقدمين الراغبين في تعميق فهمهم للنحو والنصوص العربية.",
 
