@@ -180,7 +180,10 @@ const DICT = {
 "at": "في",
 "Join": "انضم",
 
-// ===== CONTACT PAGE ===== 
+// ===== CONTACT PAGE =====
+"Al-Bayan Arabic Institute has a physical enquiry centre in Mandate, Ilorin, Kwara State, Nigeria. The centre is available for enquiries; teaching programmes are currently delivered online. Please contact the institute before visiting for directions and availability.": "يضم معهد البيان مركزًا للاستفسارات في منطقة مانداتِه بمدينة إيلورين، ولاية كوارا، نيجيريا. المركز مخصص للاستفسارات، وتُقدَّم البرامج التعليمية حاليًّا عبر الإنترنت. يُرجى التواصل مع المعهد قبل الزيارة للاستفسار عن الاتجاهات وإمكانية الاستقبال.",
+
+ 
 
 
 
