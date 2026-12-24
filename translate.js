@@ -948,6 +948,28 @@ NEW FILES START HERE
 "Certificate of Completion issued by Al-Bayan after successful programme completion": "شهادة إتمام صادرة عن معهد البيان بعد إكمال البرنامج بنجاح",
 
 // WHO CAN JOIN
+"Al-Bayan Arabic Institute is an online educational institution offering structured Arabic language and Islamic studies programmes. We welcome learners from different countries and guide them through a clear progression from foundational Arabic reading and writing to advanced study, alongside specialist courses in grammar, morphology, Tajweed, Tafseer and conversational Arabic.":
+  "معهد البيان للدراسات العربية مؤسسة تعليمية عبر الإنترنت، يقدّم برامج منظّمة في اللغة العربية والدراسات الإسلامية. ونرحّب بالمتعلمين من مختلف البلدان، ونرشدهم عبر مسار تعليمي واضح يبدأ بتأسيس مهارات القراءة والكتابة بالعربية وصولًا إلى الدراسة المتقدمة، إلى جانب مقررات تخصصية في النحو والصرف والتجويد والتفسير والمحادثة العربية.",
+"Our mission is to make Arabic learning clear, structured and accessible. Through guided teaching, progressive study and ongoing academic support, we help learners build the skills needed to read, understand and use Arabic, including engagement with the language of the Qur'an.":
+  "رسالتنا هي جعل تعلّم اللغة العربية واضحًا ومنظّمًا ومتاحًا للجميع. ومن خلال التعليم الموجّه والدراسة المتدرجة والدعم الأكاديمي المستمر، نساعد المتعلمين على اكتساب المهارات اللازمة لقراءة اللغة العربية وفهمها واستخدامها، بما في ذلك التفاعل مع لغة القرآن الكريم.",
+"Our vision is to nurture a growing community of learners who develop sound Arabic language skills and a deeper understanding of Islamic texts, supported by a purposeful and well-organised learning environment.":
+  "رؤيتنا هي تنمية مجتمع متنامٍ من المتعلمين الذين يكتسبون مهارات راسخة في اللغة العربية وفهمًا أعمق للنصوص الإسلامية، في بيئة تعليمية هادفة ومنظّمة.",
+"Our Academic Team":
+  "فريقنا الأكاديمي",
+"Al-Bayan Arabic Institute is supported by a team of qualified Arabic educators with strong academic backgrounds in Arabic and Islamic Studies. Our teaching staff hold Diplomas from Ma'hadul Falah for Arabic and Islamic Studies and Bachelor's degrees from Al-Hikmah University, Nigeria.":
+  "يضم معهد البيان للدراسات العربية فريقًا من معلمي اللغة العربية المؤهلين، ذوي خلفيات أكاديمية قوية في اللغة العربية والدراسات الإسلامية. ويحمل أعضاء هيئة التدريس دبلومات من معهد الفلاح للغة العربية والدراسات الإسلامية، ودرجات البكالوريوس من جامعة الحكمة في نيجيريا.",
+"Academic Qualifications":
+  "المؤهلات الأكاديمية",
+"Diploma qualifications from Ma'hadul Falah and Bachelor's degrees from Al-Hikmah University, Nigeria.":
+  "مؤهلات الدبلوم من معهد الفلاح ودرجات البكالوريوس من جامعة الحكمة في نيجيريا.",
+"Scholarship Recognition":
+  "التقدير بالمنح الدراسية",
+"Their progression to university studies followed scholarships awarded by Ma'hadul Falah to its outstanding graduating students.":
+  "جاء انتقالهم إلى الدراسة الجامعية بعد حصولهم على منح دراسية قدّمها معهد الفلاح للطلاب المتفوقين من خريجيه.",
+"Teaching Experience":
+  "الخبرة التدريسية",
+"Every member of our teaching team has at least three years of teaching experience.":
+  "يتمتع كل عضو في فريقنا التدريسي بخبرة لا تقل عن ثلاث سنوات في مجال التعليم.",
 "Who Can Join": "من يمكنه الانضمام؟",
 "Our four-stage Arabic programme welcomes learners at different starting points. The Preliminary level is for students beginning with no prior knowledge of the Arabic alphabet. Beginner students should already be able to identify the Arabic letters. Intermediate and Advanced levels continue the structured progression. Students also select specialist courses according to their learning interests and suitability.":
   "يرحّب برنامجنا لتعلّم اللغة العربية، المكوَّن من أربعة مستويات، بالمتعلمين على اختلاف مستوياتهم. المستوى التمهيدي مخصّص للطلاب الذين يبدأون دون معرفة مسبقة بالحروف العربية. ويُشترط في طلاب المستوى المبتدئ أن يكونوا قادرين بالفعل على التعرّف على الحروف العربية. ويواصل المستويان المتوسط والمتقدم مسار التعلّم المنهجي. كما يمكن للطلاب اختيار المقررات التخصصية وفقًا لاهتماماتهم التعليمية ومدى مناسبتها لهم.",
