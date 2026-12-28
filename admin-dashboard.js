@@ -1342,7 +1342,7 @@ function buildStudentDetailsText(s, full) {
 }
 
 async function copyStudentDetails(full) {
-  const s = (window.studentsRowCache || []).find(x => String(x.id) === String(window.currentDetailsStudentId));
+  const s = (window.studentsAllRowCache || window.studentsRowCache || []).find(x => String(x.id) === String(window.currentDetailsStudentId));
   if (!s) return;
   const text = buildStudentDetailsText(s, !!full);
 
@@ -1490,9 +1490,12 @@ async function toggleStudentStatus(studentId) {
       .from("students")
       .update({ status: next })
       .eq("id", studentId)
-      .eq("deleted", false);
+      .eq("deleted", false)
+      .select("id")
+      .maybeSingle();
 
     if (error) throw error;
+    if (!data) throw new Error("Student status was not updated.");
 
     showToast(next === "active" ? t("Student activated successfully") : t("Student deactivated successfully"));
     await loadStudents();
