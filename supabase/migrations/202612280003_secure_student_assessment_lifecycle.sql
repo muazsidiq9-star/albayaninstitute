@@ -137,6 +137,7 @@ declare
   v_finalized timestamptz;
   v_duration integer;
   v_answers jsonb;
+  v_has_final_answers boolean := false;
 begin
   v_matric := public._student_assessment_matric(p_token, p_assessment_id, false);
   if v_matric is null then
@@ -157,6 +158,14 @@ begin
   where ea.matric_number = v_matric
     and ea.assessment_id = p_assessment_id;
 
+  select exists (
+    select 1 from public.student_answers sa
+    where sa.matric_number = v_matric
+      and sa.assessment_id = p_assessment_id
+      and sa.is_final is true
+      and coalesce(sa.deleted, false) = false
+  ) into v_has_final_answers;
+
   select coalesce(
     jsonb_object_agg(sa.question_id::text, sa.answer_text),
     '{}'::jsonb
@@ -169,7 +178,7 @@ begin
 
   return jsonb_build_object(
     'started_at', v_started,
-    'finalized_at', v_finalized,
+    'finalized_at', coalesce(v_finalized, case when v_has_final_answers then now() else null end),
     'duration_minutes', v_duration,
     'answers', coalesce(v_answers, '{}'::jsonb)
   );
