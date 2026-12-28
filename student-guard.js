@@ -161,6 +161,89 @@
     }
   }
 
+
+  // Shared, strict gate for academic activities. Unlike the visual notice check,
+  // this always fetches the student's current status and fails closed on errors.
+  let academicStatusClient = null;
+
+  async function fetchCurrentStudentAccess(matric) {
+    if (!window.supabase || typeof window.supabase.createClient !== "function") {
+      throw new Error("Supabase client is unavailable.");
+    }
+
+    if (!academicStatusClient) {
+      academicStatusClient = window.supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY,
+        { auth: { persistSession: false, autoRefreshToken: false } }
+      );
+    }
+
+    const { data, error } = await academicStatusClient
+      .from("students")
+      .select("status, deleted")
+      .eq("matric_number", matric)
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data || data.deleted === true) {
+      return { allowed: false, missing: true, status: "missing" };
+    }
+
+    const status = String(data.status || "").trim().toLowerCase();
+    return { allowed: status === "active", missing: false, status };
+  }
+
+  async function requireActiveStudent(options = {}) {
+    const redirectTo = options.redirectTo || "students-dashboard.html";
+    const role = sessionStorage.getItem("role");
+    const matric = sessionStorage.getItem("matric");
+
+    if (role !== "student" || !matric) {
+      sessionStorage.setItem(
+        "postLoginRedirect",
+        location.pathname.split("/").pop() + location.search
+      );
+      window.location.replace("login.html");
+      return false;
+    }
+
+    try {
+      const access = await fetchCurrentStudentAccess(matric);
+
+      if (access.allowed) return true;
+
+      if (access.missing) {
+        clearStudentSession();
+        alert("Your student account could not be verified. Please sign in again or contact the administration.");
+        window.location.replace("login.html");
+        return false;
+      }
+
+      if (access.status === "inactive") {
+        localStorage.setItem("inactiveNoticeMatric", matric);
+        localStorage.setItem("inactiveNoticeStatus", "inactive");
+        await showInactiveAccountNotice();
+      }
+
+      alert("Academic activities are currently restricted for your account. You can still use your student portal. Please contact the administration for assistance.");
+      sessionStorage.removeItem("examId");
+      localStorage.removeItem("currentAssessmentId");
+      window.location.replace(redirectTo);
+      return false;
+    } catch (error) {
+      console.error("Academic access verification failed:", error);
+      alert("We could not verify your account status, so academic access has not been granted. Please try again or contact the administration.");
+      window.location.replace(redirectTo);
+      return false;
+    }
+  }
+
+  window.AlBayanStudentAccess = Object.freeze({
+    requireActiveStudent,
+    fetchCurrentStudentAccess
+  });
+
   function restoreSavedSession() {
     try {
       if (sessionStorage.getItem("role") === "student" && sessionStorage.getItem("matric")) return;

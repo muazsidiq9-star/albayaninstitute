@@ -41,6 +41,12 @@ async function initRegisterCourses() {
   if (!ensureStudentSession()) return;
   const matric = sessionStorage.getItem("matric");
 
+  if (
+    !window.AlBayanStudentAccess ||
+    !(await window.AlBayanStudentAccess.requireActiveStudent())
+  ) return;
+
+
   try {
     /* ── 0. Is registration currently locked by admin? ──
        Checked first, before anything else, so a locked page never even
