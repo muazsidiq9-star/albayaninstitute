@@ -1268,9 +1268,14 @@ setInterval(() => {
 // ================= INIT =================
 document.addEventListener('DOMContentLoaded', async () => {
 
+    if (
+        !window.AlBayanStudentAccess ||
+        !(await window.AlBayanStudentAccess.requireActiveStudent())
+    ) return;
+
     await loadActiveAssessment();
 
-    await loadQuestions    ();
+    await loadQuestions();
 
 });
 
