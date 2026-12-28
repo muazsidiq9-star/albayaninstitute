@@ -1,8 +1,8 @@
 // ============================================
 // STUDENT GUARD + ACCOUNT STATUS NOTICE
 // Include after the Supabase JS library on student-facing portal pages.
-// This guard preserves access for inactive students while showing a
-// persistent notice. Soft-deleted records are still signed out.
+// Inactive students retain portal access and receive a persistent notice.
+// Soft-deleted records are still signed out.
 // ============================================
 
 (function () {
@@ -10,6 +10,7 @@
 
   const SUPABASE_URL = "https://cjrpjekmqrckozrbtwps.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_nR5kvC32lYVX0OflJM8sUA_tBaqRy1b";
+  const WHATSAPP_NUMBER = "2347054711066";
 
   function clearStudentSession() {
     sessionStorage.clear();
@@ -18,48 +19,77 @@
   }
 
   function loadNoticeStyles() {
-    if (document.getElementById("inactive-account-notice-styles")) return;
+    return new Promise((resolve) => {
+      const existing = document.getElementById("inactive-account-notice-styles");
 
-    const link = document.createElement("link");
-    link.id = "inactive-account-notice-styles";
-    link.rel = "stylesheet";
-    link.href = "student-status.css";
-    document.head.appendChild(link);
+      if (existing) {
+        if (existing.sheet) {
+          resolve();
+        } else {
+          existing.addEventListener("load", resolve, { once: true });
+          existing.addEventListener("error", resolve, { once: true });
+        }
+        return;
+      }
+
+      const link = document.createElement("link");
+      link.id = "inactive-account-notice-styles";
+      link.rel = "stylesheet";
+      link.href = "student-status.css";
+      link.onload = resolve;
+      link.onerror = () => {
+        console.error("Could not load inactive account notice styles.");
+        resolve();
+      };
+      document.head.appendChild(link);
+    });
   }
 
-  function showInactiveAccountNotice() {
+  async function showInactiveAccountNotice() {
     if (document.getElementById("inactiveAccountNotice")) return;
 
-    loadNoticeStyles();
+    // Wait for the stylesheet before inserting the notice. This prevents
+    // unstyled English/Arabic text flashing above the page during loading.
+    await loadNoticeStyles();
 
-    const nav = document.querySelector(".master-nav");
+    if (document.getElementById("inactiveAccountNotice")) return;
+
+    const language = localStorage.getItem("lang") || "en";
+    const isArabic = language === "ar";
     const notice = document.createElement("aside");
+
     notice.id = "inactiveAccountNotice";
     notice.className = "inactive-account-notice";
     notice.setAttribute("role", "status");
     notice.setAttribute("aria-live", "polite");
-    notice.setAttribute("aria-label", "Inactive account notification");
+    notice.setAttribute("aria-label", isArabic
+      ? "إشعار الحساب غير النشط"
+      : "Inactive account notification");
 
-    const message = `
-      <span class="inactive-notice-message">
-        <span class="inactive-notice-english" dir="ltr">
-          ⚠️ Your account has been deactivated. You can still access your portal and personal information, but access to academic activities is currently restricted. Please contact the administration for assistance.
-        </span>
-        <span class="inactive-notice-divider" aria-hidden="true">•</span>
-        <span class="inactive-notice-arabic" dir="rtl" lang="ar">
-          ⚠️ نُحِيطُكُمْ عِلْمًا بِأَنَّ حِسَابَكُمْ قَدْ تَمَّ تَعْطِيلُهُ. يُمْكِنُكُمْ مُوَاصَلَةُ الدُّخُولِ إِلَى بَوَّابَتِكُمْ وَالِاطِّلَاعِ عَلَى مَعْلُومَاتِكُمُ الشَّخْصِيَّةِ، وَلَكِنْ سَيَتَعَذَّرُ عَلَيْكُمُ الْوُصُولُ إِلَى الْأَنْشِطَةِ الْأَكَادِيمِيَّةِ حَالِيًّا. يُرْجَى التَّوَاصُلُ مَعَ الْإِدَارَةِ لِلْمُسَاعَدَةِ.
-        </span>
-      </span>`;
+    const englishMessage = `
+      ⚠️ Your account has been deactivated. You can still access your portal and personal information, but access to academic activities is currently restricted.
+      <a class="inactive-notice-contact" href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Assalamu Alaikum. I need assistance with my inactive Al-Bayan student account.")}" target="_blank" rel="noopener noreferrer">Please contact the administration</a> for assistance.
+    `;
+
+    const arabicMessage = `
+      ⚠️ نُحِيطُكُمْ عِلْمًا بِأَنَّ حِسَابَكُمْ قَدْ تَمَّ تَعْطِيلُهُ. يُمْكِنُكُمْ مُوَاصَلَةُ الدُّخُولِ إِلَى بَوَّابَتِكُمْ وَالِاطِّلَاعُ عَلَى مَعْلُومَاتِكُمُ الشَّخْصِيَّةِ، وَلَكِنْ سَيَتَعَذَّرُ عَلَيْكُمُ الْوُصُولُ إِلَى الْأَنْشِطَةِ الْأَكَادِيمِيَّةِ حَالِيًّا.
+      <a class="inactive-notice-contact" href="https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("السلام عليكم، أحتاج إلى مساعدة بخصوص حسابي الطلابي غير النشط في معهد البيان.")}" target="_blank" rel="noopener noreferrer">يُرْجَى التَّوَاصُلُ مَعَ الْإِدَارَةِ</a> لِلْمُسَاعَدَةِ.
+    `;
+
+    const message = isArabic ? arabicMessage : englishMessage;
+    const direction = isArabic ? "rtl" : "ltr";
+    const lang = isArabic ? "ar" : "en";
 
     notice.innerHTML = `
       <div class="inactive-notice-viewport">
-        <div class="inactive-notice-track">
-          ${message}
-          ${message}
+        <div class="inactive-notice-track" dir="${direction}">
+          <span class="inactive-notice-message" dir="${direction}" lang="${lang}">${message}</span>
+          <span class="inactive-notice-message" dir="${direction}" lang="${lang}" aria-hidden="true">${message}</span>
         </div>
       </div>
     `;
 
+    const nav = document.querySelector(".master-nav");
     if (nav && nav.parentNode) {
       nav.insertAdjacentElement("afterend", notice);
     } else {
@@ -73,13 +103,10 @@
     const role = sessionStorage.getItem("role");
     const matric = sessionStorage.getItem("matric");
 
-    // Not a student session (or the page's own guard will handle it).
     if (role !== "student" || !matric) return;
     if (!window.supabase || !window.supabase.createClient) return;
 
     try {
-      // This read-only client does not persist or refresh an auth session,
-      // avoiding conflicts with the page's own Supabase client.
       const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
         auth: { persistSession: false, autoRefreshToken: false }
       });
@@ -90,14 +117,12 @@
         .eq("matric_number", matric)
         .maybeSingle();
 
-      // Fail open on lookup problems so a network issue does not log anyone out.
+      // Fail open on lookup problems so a network issue does not sign the student out.
       if (error) {
         console.error("Student status check failed:", error);
         return;
       }
 
-      // A missing or soft-deleted row is different from an inactive account.
-      // Deleted accounts are signed out; inactive accounts retain portal access.
       if (!data || data.deleted === true) {
         clearStudentSession();
         const msg = (typeof t === "function")
@@ -109,14 +134,13 @@
       }
 
       if (String(data.status || "").toLowerCase() === "inactive") {
-        showInactiveAccountNotice();
+        await showInactiveAccountNotice();
       }
     } catch (e) {
       console.error("Student guard check failed:", e);
     }
   }
 
-  // Restore the 14-day saved student session for direct-link access.
   function restoreSavedSession() {
     try {
       if (sessionStorage.getItem("role") === "student" && sessionStorage.getItem("matric")) return;
