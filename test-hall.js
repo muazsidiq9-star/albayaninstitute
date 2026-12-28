@@ -979,76 +979,64 @@ function endTestSession() {
 // started, haven't ended, and haven't been finally submitted by this student.
 async function hasMoreAvailableAssessments() {
     try {
-        const { data: regs } = await supabaseClient
-            .from('course_registrations')
-            .select('course_id')
-            .eq('matric_number', matricNumber);
+        const token = sessionStorage.getItem("studentSessionToken");
+        if (!token) return false;
 
-        const registeredSet = new Set((regs || []).map(r => r.course_id).filter(Boolean));
-        const lb = await fetchCurrentLevelBatch();
+        const { data: accessData, error: accessError } = await supabaseClient.rpc(
+            "get_student_course_access_data",
+            { p_token: token }
+        );
+        if (accessError || !accessData?.student) throw accessError || new Error("Student session unavailable");
 
-        const { data: courseOv } = await supabaseClient
-            .from('course_access_overrides')
-            .select('course_id')
-            .eq('matric_number', matricNumber);
-        const courseOverrideSet = new Set((courseOv || []).map(o => o.course_id).filter(Boolean));
-
-        const courseIds = [...new Set([
-            ...(regs || []).map(r => r.course_id).filter(Boolean),
-            ...courseOverrideSet
-        ])];
-
-        const { data: assessOv } = await supabaseClient
-            .from('assessment_access_overrides')
-            .select('assessment_id')
-            .eq('matric_number', matricNumber);
-        const overrideIds = (assessOv || []).map(o => o.assessment_id);
+        const registeredSet = new Set(accessData.registered_course_ids || []);
+        const courseOverrideSet = new Set(accessData.course_override_ids || []);
+        const overrideIds = accessData.assessment_override_ids || [];
         const overrideSet = new Set(overrideIds);
+        const lb = {
+            level: normLB(accessData.student.level_arabic),
+            batch: normLB(accessData.student.batch)
+        };
+        const courseIds = [...new Set([...registeredSet, ...courseOverrideSet])];
 
         const examMap = {};
         if (courseIds.length) {
-            const { data } = await supabaseClient
-                .from('assessments').select('*').in('course_id', courseIds);
+            const { data, error } = await supabaseClient
+                .from("assessments").select("*").in("course_id", courseIds);
+            if (error) throw error;
             (data || []).forEach(e => { examMap[e.id] = e; });
         }
         if (overrideIds.length) {
-            const { data } = await supabaseClient
-                .from('assessments').select('*').in('id', overrideIds);
+            const { data, error } = await supabaseClient
+                .from("assessments").select("*").in("id", overrideIds);
+            if (error) throw error;
             (data || []).forEach(e => { examMap[e.id] = e; });
         }
 
         const now = new Date();
         const candidates = Object.values(examMap).filter(exam => {
             if (String(exam.id) === String(assessmentId)) return false;
-
-            // started and not ended
             if (new Date(exam.start_time) > now || new Date(exam.end_time) < now) return false;
-
-            if (exam.access_mode === 'restricted') return overrideSet.has(exam.id);
+            if (exam.access_mode === "restricted") return overrideSet.has(exam.id);
             if (exam.course_id && courseOverrideSet.has(exam.course_id)) return true;
-
-            // current level/batch, and (since this decides whether there is
-            // something he can actually go and take) registered for the course
             if (!assessmentMatchesLevelBatch(exam, lb)) return false;
             return !exam.course_id || registeredSet.has(exam.course_id);
         });
 
         if (!candidates.length) return false;
 
-        // Drop the ones already finally submitted
-        const { data: done } = await supabaseClient
-            .from('student_answers')
-            .select('assessment_id')
-            .eq('matric_number', matricNumber)
-            .eq('is_final', true)
-            .in('assessment_id', candidates.map(c => c.id))
-            .limit(1000);
-        const doneSet = new Set((done || []).map(r => String(r.assessment_id)));
-
-        return candidates.some(c => !doneSet.has(String(c.id)));
+        const { data: doneIds, error: doneError } = await supabaseClient.rpc(
+            "get_student_submitted_assessment_ids",
+            {
+                p_token: token,
+                p_assessment_ids: candidates.map(item => item.id)
+            }
+        );
+        if (doneError) throw doneError;
+        const doneSet = new Set((doneIds || []).map(String));
+        return candidates.some(item => !doneSet.has(String(item.id)));
     } catch (err) {
-        console.error('More-assessments check failed:', err);
-        return false; // fail safe: keep the normal dashboard button
+        console.error("More-assessments check failed:", err);
+        return false;
     }
 }
 
