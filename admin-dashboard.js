@@ -1486,7 +1486,7 @@ async function toggleStudentStatus(studentId) {
   if (!confirm(`${t("Are you sure you want to")} ${action} ${student.fullname}?`)) return;
 
   try {
-    const { error } = await db
+    const { data, error } = await db
       .from("students")
       .update({ status: next })
       .eq("id", studentId)
