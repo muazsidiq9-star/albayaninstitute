@@ -669,6 +669,11 @@
         return;
       }
 
+      if (
+        !window.AlBayanStudentAccess ||
+        !(await window.AlBayanStudentAccess.requireActiveStudent())
+      ) return;
+
       try {
         // 0. The student's CURRENT level + batch decide which assessments
         //    are eligible to be shown at all.
