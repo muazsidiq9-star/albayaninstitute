@@ -12,15 +12,17 @@ async function loadStudentSchedule() {
 
   try {
     // 1️⃣ Get student's level
-    const { data: student, error: studentErr } = await sb
-      .from("students")
-      .select("level_arabic")
-      .eq("matric_number", matric)
-      .single();
+    const token = sessionStorage.getItem("studentSessionToken");
+    if (!token) throw new Error("Secure student session is missing.");
+    const { data: accessData, error: accessError } = await sb.rpc(
+      "get_student_course_access_data",
+      { p_token: token }
+    );
+    if (accessError || !accessData?.student) {
+      throw accessError || new Error(t("Student session could not be verified"));
+    }
 
-    if (studentErr || !student) throw studentErr || new Error(t("Student not found"));
-
-    const studentLevel = student.level_arabic;
+    const studentLevel = accessData.student.level_arabic;
 
     // 2️⃣ Fetch schedules for this level
     const { data: schedules, error: scheduleErr } = await sb
