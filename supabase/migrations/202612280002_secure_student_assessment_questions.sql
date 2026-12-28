@@ -64,7 +64,9 @@ begin
   where a.id = p_assessment_id
     and a.is_active is true
     and a.status = 'active'
-    and coalesce(a.deleted, false) = false;
+    and coalesce(a.deleted, false) = false
+    and a.start_time <= now()
+    and a.end_time >= now();
 
   if not found then
     return;
