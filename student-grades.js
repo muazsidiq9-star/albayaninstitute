@@ -182,25 +182,24 @@ function setGradesMessage(html) {
   gradesBody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:28px; color:var(--text-muted);">${html}</td></tr>`;
 }
 
+async function fetchStudentAcademicData() {
+  const token = sessionStorage.getItem("studentSessionToken");
+  if (!token) throw new Error("Secure student session is missing. Please sign in again.");
+  const { data, error } = await db.rpc("get_student_academic_data", { p_token: token });
+  if (error) throw error;
+  if (!data || !data.student) throw new Error("Your active student session could not be verified.");
+  return data;
+}
+
 async function loadStudentGrades() {
   if (!studentAuthorized) return; // redirecting to login; don't query without a matric
   setGradesMessage(`<i class="fa-solid fa-spinner fa-spin"></i> ${t("Loading grades...")}`);
   setSummaryText("gfContextLabel", t("Loading..."));
 
   try {
-    const matric = sessionStorage.getItem("matric");
-    const [gradesRes, studentRes] = await Promise.all([
-      db.from("grades")
-        .select("matric_number, level_arabic, batch, course, semester, assessment_score, exam_score, total_score, remark, status, created_at")
-        .eq("matric_number", matric)
-        .eq("released", true)
-        .order("created_at", { ascending: false }),
-      db.from("students").select("level_arabic").eq("matric_number", matric).maybeSingle()
-    ]);
-
-    if (gradesRes.error) throw gradesRes.error;
-    profileLevel = studentRes.data?.level_arabic || readSessionLevel();
-    allGrades = (gradesRes.data || []).map(normalizeGradeRow);
+    const academicData = await fetchStudentAcademicData();
+    profileLevel = academicData.student?.level_arabic || readSessionLevel();
+    allGrades = (academicData.grades || []).map(normalizeGradeRow);
     initFilterPanel();
   } catch (err) {
     console.error("Load grades error:", err);
@@ -847,21 +846,14 @@ async function downloadSemesterReport(chosenLevel, chosenSemester) {
     const matric = sessionStorage.getItem("matric");
     if (!chosenLevel || !chosenSemester) { alert(t("No semester available to report on.")); return; }
 
-    const { data: grades, error } = await sb
-      .from("grades")
-      .select("matric_number, level_arabic, batch, course, semester, assessment_score, exam_score, total_score, remark, status")
-      .eq("matric_number", matric)
-      .eq("released", true)
-      .ilike("level_arabic", chosenLevel)
-      .ilike("semester", chosenSemester);
-
-    if (error) throw error;
-    if (!grades || grades.length === 0) { alert(t("No grades to download.")); return; }
+    const academicData = await fetchStudentAcademicData();
+    const grades = (academicData.grades || []).filter(g =>
+      String(g.level_arabic || "").toLowerCase() === String(chosenLevel).toLowerCase() &&
+      String(g.semester || "").toLowerCase() === String(chosenSemester).toLowerCase()
+    );
+    if (!grades.length) { alert(t("No grades to download.")); return; }
     const normalizedGrades = grades.map(normalizeGradeRow);
-
-    const { data: student, error: studentErr } = await sb
-      .from("students").select("fullname").eq("matric_number", matric).single();
-    if (studentErr) throw studentErr;
+    const student = academicData.student;
 
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
@@ -956,21 +948,13 @@ async function downloadSemesterReport(chosenLevel, chosenSemester) {
 async function downloadFullTranscript() {
   try {
     const matric = sessionStorage.getItem("matric");
-
-    const { data: grades, error } = await sb
-      .from("grades")
-      .select("matric_number, level_arabic, course, semester, total_score, created_at")
-      .eq("matric_number", matric)
-      .eq("released", true)
-      .order("created_at", { ascending: true });
-
-    if (error) throw error;
-    if (!grades || grades.length === 0) { alert(t("No grades to download.")); return; }
+    const academicData = await fetchStudentAcademicData();
+    const grades = [...(academicData.grades || [])].sort(
+      (a, b) => new Date(a.created_at) - new Date(b.created_at)
+    );
+    if (!grades.length) { alert(t("No grades to download.")); return; }
     const normalizedGrades = grades.map(normalizeGradeRow);
-
-    const { data: student, error: studentErr } = await sb
-      .from("students").select("fullname").eq("matric_number", matric).single();
-    if (studentErr) throw studentErr;
+    const student = academicData.student;
 
     const { jsPDF } = window.jspdf;
     const doc = new jsPDF({ orientation: "portrait", unit: "pt", format: "a4" });
