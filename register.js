@@ -476,21 +476,19 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       // ----- Check if student already registered (ignoring capital letters) -----
-      const { data: existingStudent, error: checkError } = await sb
-        .from("students")
-        .select("matric_number")
-        .ilike("email", escapeLike(email))
-        .maybeSingle();
+      const { data: emailRegistered, error: checkError } = await sb.rpc(
+        "student_email_is_registered",
+        { p_email: email }
+      );
 
-      if (checkError && checkError.code !== "PGRST116") {
-        // Some other Supabase error
+      if (checkError) {
         console.error(checkError);
-        alert(t("Could not check existing registration. See console."));
+        alert(t("Could not check existing registration. Please try again."));
         return;
       }
 
-      if (existingStudent) {
-        alert(t(`This email is already registered!\nMatric Number: ${existingStudent.matric_number}`));
+      if (emailRegistered === true) {
+        alert(t("This email is already registered. Please contact the administration if you need assistance."));
         return;
       }
 
@@ -550,50 +548,47 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
 
-      // ----- Derive pricing from the selected plan card -----
-      const { amount: amountDue, currency: currencyDue } = getSelectedPlanPricing();
+      // Pricing and staff-controlled account fields are assigned server-side.
+      const application = {
+        fullname: fullName,
+        email,
+        gender,
+        age: Number(age),
+        nationality,
+        country,
+        whatsapp,
+        level_arabic: levelArabic,
+        batch,
+        plan_type: planType,
+        read_quran: readQuran,
+        attend_online: attendOnline,
+        hear_about: hearAbout,
+        class_time: classTime,
+        enrolling_for: enrollingForVal,
+        guardian_name: guardian,
+        state: stateVal,
+        level_description: levelDescription,
+        preferred_days: preferredDays,
+        reason_arabic: reasonArabic,
+        additional,
+        passport_path: passportPath
+      };
 
-      // ----- Insert Student -----
-      const { data, error } = await sb
-        .from("students")
-        .insert([
-          {
-            fullname: fullName,
-            email: email,
-            gender: gender,
-            age: Number(age),
-            nationality: nationality,
-            country: country,
-            whatsapp: whatsapp,
-            level_arabic: levelArabic,
-            batch: batch,
-            plan_type: planType,
-            read_quran: readQuran,
-            attend_online: attendOnline,
-            hear_about: hearAbout,
-            class_time: classTime,
-            enrolling_for: enrollingForVal,
-            guardian_name: guardian,
-            state: stateVal,
-            level_description: levelDescription,
-            preferred_days: preferredDays,
-            reason_arabic: reasonArabic,
-            additional: additional,
-            passport_url: passportUrl,
-            passport_path: passportPath,
-            payment_status: "unpaid",
-            amount_due: amountDue,
-            currency_due: currencyDue
-          }
-        ])
-        .select("matric_number")
-        .single(); // Return the inserted row
+      const { data: matricNumber, error } = await sb.rpc(
+        "register_student_application",
+        { p_application: application }
+      );
 
-         if (error) {
+      if (error || !matricNumber) {
         console.error(error);
-        alert(t("Registration failed. Check console for details."));
+        if (passportPath) {
+          await sb.storage.from("passports").remove([passportPath]).catch(() => {});
+        }
+        alert(error?.message || t("Registration failed. Please try again."));
         return;
       }
+
+      const data = { matric_number: matricNumber };
 
 try {
   const response = await fetch(
