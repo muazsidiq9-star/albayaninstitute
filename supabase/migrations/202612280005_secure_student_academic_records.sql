@@ -22,7 +22,7 @@ begin
 
   select s.matric_number, s.fullname, s.email, s.whatsapp,
          s.level_arabic, s.batch, s.country, s.passport_url, s.passport_path,
-         s.currency_due, s.status, s.plan_type
+         s.currency_due, s.status, s.plan_type, s.admission_approved
     into v_student
   from public.student_sessions ss
   join public.students s on s.matric_number = ss.matric_number
@@ -127,7 +127,8 @@ begin
       'passport_path', v_student.passport_path,
       'currency_due', v_student.currency_due,
       'status', v_student.status,
-      'plan_type', v_student.plan_type
+      'plan_type', v_student.plan_type,
+      'admission_approved', v_student.admission_approved
     ),
     'grades', coalesce(v_grades, '[]'::jsonb),
     'monthly_payments', coalesce(v_monthly_payments, '[]'::jsonb),
