@@ -12,7 +12,6 @@ as $function$
   select exists (
     select 1 from public.students s
     where lower(s.email) = lower(btrim(p_email))
-      and coalesce(s.deleted, false) = false
   );
 $function$;
 
@@ -58,7 +57,6 @@ begin
   if exists (
     select 1 from public.students s
     where lower(s.email) = v_email
-      and coalesce(s.deleted, false) = false
   ) then
     raise exception 'This email is already registered.';
   end if;
