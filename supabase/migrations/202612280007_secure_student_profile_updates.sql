@@ -31,7 +31,6 @@ begin
   where ss.token_hash = encode(extensions.digest(p_token, 'sha256'), 'hex')
     and ss.revoked_at is null
     and ss.expires_at > now()
-    and lower(btrim(coalesce(s.status, ''))) = 'active'
     and coalesce(s.deleted, false) = false
   limit 1;
 
