@@ -842,17 +842,19 @@ const newDailyDate =
     let levelToSave = existing?.level_arabic || null;
 
     if (!batchToSave || !levelToSave) {
-      const { data: ownStudentRow, error: ownStudentError } = await sb
-        .from("students")
-        .select("batch, level_arabic")
-        .eq("matric_number", state.matric)
-        .maybeSingle();
+      const sessionToken = sessionStorage.getItem("studentSessionToken");
+      if (!sessionToken) throw new Error("Secure student session is missing.");
+
+      const { data: accessData, error: ownStudentError } = await sb.rpc(
+        "get_student_course_access_data",
+        { p_token: sessionToken }
+      );
 
       if (ownStudentError) {
-        console.error("[SUPABASE] Failed to read own batch/level:", ownStudentError);
-      } else if (ownStudentRow) {
-        batchToSave = ownStudentRow.batch || batchToSave;
-        levelToSave = ownStudentRow.level_arabic || levelToSave;
+        console.error("[SUPABASE] Failed to verify student batch/level:", ownStudentError);
+      } else if (accessData?.student && accessData.student.matric_number === state.matric) {
+        batchToSave = accessData.student.batch || batchToSave;
+        levelToSave = accessData.student.level_arabic || levelToSave;
       }
     }
 
