@@ -316,15 +316,30 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const { data: existing, error } = await supabase
-      .from("payments")
-      .select("*")
-      .eq("matric_number", matric_number)
-      .eq("month", month)
-      .maybeSingle();
+    const email = (detectedStudent || currentStudent)?.email || emailInput?.value?.trim();
+    if (!email) {
+      existingPaymentHint.style.display = "none";
+      monthLocked = false;
+      return;
+    }
 
-    if (error || !existing) {
-      existingPaymentHint.style.display = 'none';
+    const { data: paymentState, error } = await supabase.rpc(
+      "get_student_existing_payment",
+      { p_email: email, p_month: month }
+    );
+
+    if (error || !paymentState?.student) {
+      existingPaymentHint.style.display = "none";
+      monthLocked = false;
+      currentMonthPayment = null;
+      clearMonthSpecificFields();
+      return;
+    }
+
+    detectedStudent = paymentState.student;
+    const existing = paymentState.payment;
+    if (!existing) {
+      existingPaymentHint.style.display = "none";
       monthLocked = false;
       currentMonthPayment = null;
       clearMonthSpecificFields();
@@ -370,11 +385,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!email) return;
 
     try {
-      const { data, error } = await supabase
-        .from("students")
-        .select("*")
-        .eq("email", email)
-        .maybeSingle();
+      const { data, error } = await supabase.rpc(
+        "lookup_student_for_payment",
+        { p_email: email }
+      );
 
       if (error) throw error;
       if (!data) return;
@@ -436,18 +450,14 @@ document.addEventListener('DOMContentLoaded', () => {
          student can still add a missing receipt or top up the amount;
          we update that same row instead of inserting a duplicate. */
       let existingPayment = null;
-
-      if (matric_number) {
-        const { data: existing, error: lookupError } = await supabase
-          .from("payments")
-          .select("*")
-          .eq("matric_number", matric_number)
-          .eq("month", month)
-          .maybeSingle();
-
-        if (lookupError) throw lookupError;
-        existingPayment = existing;
-      }
+      const { data: paymentState, error: lookupError } = await supabase.rpc(
+        "get_student_existing_payment",
+        { p_email: email, p_month: month }
+      );
+      if (lookupError) throw lookupError;
+      if (!paymentState?.student) throw new Error("Student record could not be verified.");
+      detectedStudent = paymentState.student;
+      existingPayment = paymentState.payment;
 
       if (existingPayment && existingPayment.status === "paid") {
         showError(t("This month's payment has already been confirmed and can no longer be edited. Please contact the admin if there's an issue."));
@@ -494,33 +504,19 @@ document.addEventListener('DOMContentLoaded', () => {
           .getPublicUrl(fileName).data.publicUrl;
       }
 
-      const paymentData = {
-        matric_number,
-        payer_name     : fullname,
-        payer_email    : email,
-        country,
-        plan_type,
-        level_arabic   : level,
-        batch          : (detectedStudent || currentStudent)?.batch || null,
-        payment_method : method,
-        amount         : Number(amount),
-        currency,
-        payment_date   : date,
-        month,
-        receipt_url,
-        status         : "pending",
-        last_edited_by : email
-      };
-
-      let dbError;
-      if (existingPayment) {
-        ({ error: dbError } = await supabase
-          .from("payments")
-          .update(paymentData)
-          .eq("id", existingPayment.id));
-      } else {
-        ({ error: dbError } = await supabase.from("payments").insert([paymentData]));
-      }
+      const { data: submittedPaymentId, error: dbError } = await supabase.rpc(
+        "submit_student_payment",
+        {
+          p_email: email,
+          p_month: month,
+          p_payment_method: method,
+          p_amount: Number(amount),
+          p_currency: currency,
+          p_payment_date: date || null,
+          p_receipt_url: receiptFile ? receipt_url : null,
+          p_remove_existing_receipt: !!removeExistingReceipt
+        }
+      );
       if (dbError) throw dbError;
 
       /* ================= WEB3FORMS NOTIFICATION ================= */
