@@ -825,6 +825,7 @@ function renderStudentStats(rows) {
   const selected = select?.value || "current";
   countEl.dataset.value = counts[selected] ?? counts.current;
   countEl.textContent = countEl.dataset.value;
+  applyStatsVisibility();
 }
 
 async function loadStats() {
@@ -5600,7 +5601,8 @@ function enableTableFiltering(tableId, config) {
 
     const active = (config.filters || []).map(f => ({
       key: f.dataKey,
-      value: document.getElementById(f.selectId)?.value || ""
+      value: document.getElementById(f.selectId)?.value || "",
+      match: f.match
     }));
 
     table.querySelectorAll("tbody tr").forEach(row => {
@@ -9307,7 +9309,7 @@ function getVisibleStudents() {
   document.querySelectorAll("#students-table tbody tr[data-row-key]").forEach(tr => {
     if (tr.style.display === "none") return;
     const s = findStudentById(tr.dataset.rowKey);
-    if (s) out.push(s);
+    if (s && !s.deleted) out.push(s);
   });
   return out;
 }
