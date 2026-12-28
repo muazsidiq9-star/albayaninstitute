@@ -33,6 +33,9 @@ declare
   v_has_course_override boolean := false;
   v_is_registered boolean := false;
   v_has_paid boolean := false;
+  v_attempt_started timestamptz;
+  v_attempt_finalized timestamptz;
+  v_attempt_duration integer;
 begin
   if p_token is null or length(p_token) < 40 or length(p_token) > 200
      or p_assessment_id is null then
@@ -129,6 +132,31 @@ begin
     if not v_has_paid then
       return;
     end if;
+  end if;
+
+  -- Questions are available only after the server has created an attempt.
+  -- This prevents a student from previewing the paper before the official timer.
+  select ea.started_at, ea.finalized_at, a.duration_minutes
+    into v_attempt_started, v_attempt_finalized, v_attempt_duration
+  from public.exam_attempts ea
+  join public.assessments a on a.id = ea.assessment_id
+  where ea.matric_number = v_matric
+    and ea.assessment_id = p_assessment_id
+  limit 1;
+
+  if not found or v_attempt_started is null or v_attempt_finalized is not null
+     or now() > v_attempt_started + make_interval(mins => coalesce(v_attempt_duration, 0)) then
+    return;
+  end if;
+
+  if exists (
+    select 1 from public.student_answers sa
+    where sa.matric_number = v_matric
+      and sa.assessment_id = p_assessment_id
+      and sa.is_final is true
+      and coalesce(sa.deleted, false) = false
+  ) then
+    return;
   end if;
 
   return query
