@@ -29,7 +29,6 @@ begin
   where ss.token_hash = encode(extensions.digest(p_token, 'sha256'), 'hex')
     and ss.revoked_at is null
     and ss.expires_at > now()
-    and lower(btrim(coalesce(s.status, ''))) = 'active'
     and coalesce(s.deleted, false) = false
   limit 1;
 
@@ -37,7 +36,8 @@ begin
     return null;
   end if;
 
-  select coalesce(jsonb_agg(jsonb_build_object(
+  if lower(btrim(coalesce(v_student.status, ''))) = 'active' then
+    select coalesce(jsonb_agg(jsonb_build_object(
     'matric_number', g.matric_number,
     'level_arabic', g.level_arabic,
     'batch', g.batch,
@@ -55,6 +55,9 @@ begin
   where g.matric_number = v_student.matric_number
     and g.released is true
     and coalesce(g.deleted, false) = false;
+  else
+    v_grades := '[]'::jsonb;
+  end if;
 
   v_month_key := to_char(now() at time zone 'Africa/Lagos', 'FMMonth YYYY');
 
