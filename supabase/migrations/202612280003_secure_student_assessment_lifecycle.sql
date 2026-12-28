@@ -4,7 +4,8 @@
 
 create or replace function public._student_assessment_matric(
   p_token text,
-  p_assessment_id uuid
+  p_assessment_id uuid,
+  p_require_open_window boolean
 )
 returns text
 language plpgsql
@@ -57,8 +58,7 @@ begin
     and a.is_active is true
     and a.status = 'active'
     and coalesce(a.deleted, false) = false
-    and a.start_time <= now()
-    and a.end_time >= now();
+    and (not p_require_open_window or (a.start_time <= now() and a.end_time >= now()));
 
   if not found then
     return null;
@@ -119,7 +119,7 @@ begin
 end;
 $function$;
 
-revoke all on function public._student_assessment_matric(text, uuid)
+revoke all on function public._student_assessment_matric(text, uuid, boolean)
   from public, anon, authenticated;
 
 create or replace function public.get_student_assessment_attempt(
@@ -138,7 +138,7 @@ declare
   v_duration integer;
   v_answers jsonb;
 begin
-  v_matric := public._student_assessment_matric(p_token, p_assessment_id);
+  v_matric := public._student_assessment_matric(p_token, p_assessment_id, false);
   if v_matric is null then
     return null;
   end if;
