@@ -35,6 +35,11 @@
   will-change: transform;
 }
 
+/* Arabic reads from right to left, so its ticker travels in the opposite direction. */
+.inactive-notice-track[dir="rtl"] {
+  animation-name: inactiveNoticeScrollRtl;
+}
+
 .inactive-account-notice:hover .inactive-notice-track {
   animation-play-state: paused;
 }
@@ -69,6 +74,11 @@
 @keyframes inactiveNoticeScroll {
   from { transform: translateX(0); }
   to { transform: translateX(-50%); }
+}
+
+@keyframes inactiveNoticeScrollRtl {
+  from { transform: translateX(0); }
+  to { transform: translateX(50%); }
 }
 
 body.has-inactive-account-notice {
