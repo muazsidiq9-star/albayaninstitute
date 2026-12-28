@@ -139,7 +139,7 @@ declare
   v_answers jsonb;
   v_has_final_answers boolean := false;
 begin
-  v_matric := public._student_assessment_matric(p_token, p_assessment_id, false);
+  v_matric := public._student_assessment_matric(p_token, p_assessment_id, true);
   if v_matric is null then
     return null;
   end if;
@@ -206,7 +206,7 @@ declare
   v_started timestamptz;
   v_duration integer;
 begin
-  v_matric := public._student_assessment_matric(p_token, p_assessment_id);
+  v_matric := public._student_assessment_matric(p_token, p_assessment_id, true);
   if v_matric is null or p_question_id is null
      or length(coalesce(p_answer_text, '')) > 12000 then
     return false;
@@ -274,7 +274,7 @@ declare
   v_score numeric;
   v_reason text;
 begin
-  v_matric := public._student_assessment_matric(p_token, p_assessment_id);
+  v_matric := public._student_assessment_matric(p_token, p_assessment_id, false);
   if v_matric is null then
     raise exception 'Your account is not currently eligible to submit this assessment.';
   end if;
