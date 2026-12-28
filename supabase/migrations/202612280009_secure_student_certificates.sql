@@ -17,6 +17,10 @@ begin
     return null;
   end if;
 
+  if lower(coalesce(v_academic->'student'->>'status', '')) <> 'active' then
+    return null;
+  end if;
+
   v_matric := v_academic->'student'->>'matric_number';
 
   select coalesce(jsonb_agg(jsonb_build_object(
