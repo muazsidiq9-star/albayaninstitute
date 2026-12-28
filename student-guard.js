@@ -1,13 +1,13 @@
 // ============================================
-// STUDENT GUARD
-// Logs a student out if their account has been soft-deleted since they
-// logged in. Include on every student page, AFTER the supabase-js script:
-//   <script src="student-guard.js"></script>
-// Self-contained: it creates its own client, so it works regardless of what
-// each page calls its own (db / sb / supabaseClient).
+// STUDENT GUARD + ACCOUNT STATUS NOTICE
+// Include after the Supabase JS library on student-facing portal pages.
+// This guard preserves access for inactive students while showing a
+// persistent notice. Soft-deleted records are still signed out.
 // ============================================
 
 (function () {
+  "use strict";
+
   const SUPABASE_URL = "https://cjrpjekmqrckozrbtwps.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_nR5kvC32lYVX0OflJM8sUA_tBaqRy1b";
 
@@ -17,33 +17,87 @@
     localStorage.removeItem("currentAssessmentId");
   }
 
+  function loadNoticeStyles() {
+    if (document.getElementById("inactive-account-notice-styles")) return;
+
+    const link = document.createElement("link");
+    link.id = "inactive-account-notice-styles";
+    link.rel = "stylesheet";
+    link.href = "student-status.css";
+    document.head.appendChild(link);
+  }
+
+  function showInactiveAccountNotice() {
+    if (document.getElementById("inactiveAccountNotice")) return;
+
+    loadNoticeStyles();
+
+    const nav = document.querySelector(".master-nav");
+    const notice = document.createElement("aside");
+    notice.id = "inactiveAccountNotice";
+    notice.className = "inactive-account-notice";
+    notice.setAttribute("role", "status");
+    notice.setAttribute("aria-live", "polite");
+    notice.setAttribute("aria-label", "Inactive account notification");
+
+    const message = `
+      <span class="inactive-notice-message">
+        <span class="inactive-notice-english" dir="ltr">
+          ⚠️ Your account has been deactivated. You can still access your portal and personal information, but access to academic activities is currently restricted. Please contact the administration for assistance.
+        </span>
+        <span class="inactive-notice-divider" aria-hidden="true">•</span>
+        <span class="inactive-notice-arabic" dir="rtl" lang="ar">
+          ⚠️ نُحِيطُكُمْ عِلْمًا بِأَنَّ حِسَابَكُمْ قَدْ تَمَّ تَعْطِيلُهُ. يُمْكِنُكُمْ مُوَاصَلَةُ الدُّخُولِ إِلَى بَوَّابَتِكُمْ وَالِاطِّلَاعِ عَلَى مَعْلُومَاتِكُمُ الشَّخْصِيَّةِ، وَلَكِنْ سَيَتَعَذَّرُ عَلَيْكُمُ الْوُصُولُ إِلَى الْأَنْشِطَةِ الْأَكَادِيمِيَّةِ حَالِيًّا. يُرْجَى التَّوَاصُلُ مَعَ الْإِدَارَةِ لِلْمُسَاعَدَةِ.
+        </span>
+      </span>`;
+
+    notice.innerHTML = `
+      <div class="inactive-notice-viewport">
+        <div class="inactive-notice-track">
+          ${message}
+          ${message}
+        </div>
+      </div>
+    `;
+
+    if (nav && nav.parentNode) {
+      nav.insertAdjacentElement("afterend", notice);
+    } else {
+      document.body.appendChild(notice);
+    }
+
+    document.body.classList.add("has-inactive-account-notice");
+  }
+
   async function checkStudentStillActive() {
-    const role   = sessionStorage.getItem("role");
+    const role = sessionStorage.getItem("role");
     const matric = sessionStorage.getItem("matric");
 
-    // Not a student session (or the page's own guard will handle it)
+    // Not a student session (or the page's own guard will handle it).
     if (role !== "student" || !matric) return;
     if (!window.supabase || !window.supabase.createClient) return;
 
     try {
-      // persistSession/autoRefreshToken: false -- this client only ever does
-      // one read-only lookup, so it has no business managing an auth session.
-      // Without this, it fights the page's own Supabase client over the same
-      // storage key ("Multiple GoTrueClient instances..." warning).
+      // This read-only client does not persist or refresh an auth session,
+      // avoiding conflicts with the page's own Supabase client.
       const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
         auth: { persistSession: false, autoRefreshToken: false }
       });
 
       const { data, error } = await client
         .from("students")
-        .select("deleted")
+        .select("deleted, status")
         .eq("matric_number", matric)
         .maybeSingle();
 
-      // Fail open on lookup problems so a network blip never logs anyone out
-      if (error) return;
+      // Fail open on lookup problems so a network issue does not log anyone out.
+      if (error) {
+        console.error("Student status check failed:", error);
+        return;
+      }
 
-      // Row gone entirely (permanently deleted) or soft-deleted
+      // A missing or soft-deleted row is different from an inactive account.
+      // Deleted accounts are signed out; inactive accounts retain portal access.
       if (!data || data.deleted === true) {
         clearStudentSession();
         const msg = (typeof t === "function")
@@ -51,26 +105,25 @@
           : "Your account is no longer active. Please contact the institute.";
         alert(msg);
         window.location.href = "login.html";
+        return;
+      }
+
+      if (String(data.status || "").toLowerCase() === "inactive") {
+        showInactiveAccountNotice();
       }
     } catch (e) {
       console.error("Student guard check failed:", e);
     }
   }
 
-  // Direct-link support. Runs immediately (before DOMContentLoaded), so the
-  // deleted-account check below also covers students arriving with only the
-  // 14-day saved session:
-  //   - sessionStorage already has a student session -> nothing to do
-  //   - else a still-valid localStorage "studentSession" -> restore it
-  //   - else remember this page in "postLoginRedirect" so login.js sends the
-  //     student back here after login (the page's own guard does the redirect)
-  // Relative target only (file name + query), never a full URL.
+  // Restore the 14-day saved student session for direct-link access.
   function restoreSavedSession() {
     try {
       if (sessionStorage.getItem("role") === "student" && sessionStorage.getItem("matric")) return;
 
-      const raw   = localStorage.getItem("studentSession");
+      const raw = localStorage.getItem("studentSession");
       const saved = raw ? JSON.parse(raw) : null;
+
       if (saved && saved.role === "student" && saved.matric &&
           saved.expiresAt && Date.now() < saved.expiresAt) {
         sessionStorage.setItem("role", "student");
@@ -80,10 +133,11 @@
       }
 
       sessionStorage.setItem("postLoginRedirect", location.pathname.split("/").pop() + location.search);
-    } catch (e) { /* storage blocked: normal login flow */ }
+    } catch (e) {
+      // Storage may be unavailable; the page's normal login flow will handle it.
+    }
   }
 
   restoreSavedSession();
-
   document.addEventListener("DOMContentLoaded", checkStudentStillActive);
 })();
