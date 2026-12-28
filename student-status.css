@@ -1,0 +1,146 @@
+/* ============================================
+   INACTIVE ACCOUNT NOTICE
+   Persistent bilingual ticker directly below the fixed navigation.
+============================================ */
+
+.inactive-account-notice {
+  position: fixed;
+  top: var(--nav-height, 64px);
+  left: 0;
+  z-index: 999;
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(105deg, #8f1712 0%, #b42318 48%, #8f1712 100%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 12px rgba(90, 10, 10, 0.22);
+}
+
+.inactive-notice-viewport {
+  width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 3%,
+    #000 97%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent 0,
+    #000 3%,
+    #000 97%,
+    transparent 100%
+  );
+}
+
+.inactive-notice-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  animation: inactiveNoticeScroll 42s linear infinite;
+  will-change: transform;
+}
+
+.inactive-account-notice:hover .inactive-notice-track {
+  animation-play-state: paused;
+}
+
+.inactive-notice-message {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 30px;
+  padding: 0 34px;
+  min-height: 48px;
+  font-size: 0.92rem;
+  font-weight: 650;
+  letter-spacing: 0.005em;
+}
+
+.inactive-notice-english,
+.inactive-notice-arabic {
+  display: inline-block;
+  unicode-bidi: isolate;
+  line-height: 1.55;
+}
+
+.inactive-notice-arabic {
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-size: 1rem;
+}
+
+.inactive-notice-divider {
+  opacity: 0.75;
+  font-size: 1.2rem;
+}
+
+@keyframes inactiveNoticeScroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* The notice occupies its own space below the fixed navigation. */
+body.has-inactive-account-notice {
+  padding-top: calc(var(--nav-height, 64px) + 48px);
+}
+
+@media (max-width: 600px) {
+  .inactive-account-notice {
+    min-height: 56px;
+  }
+
+  .inactive-notice-message {
+    min-height: 56px;
+    gap: 22px;
+    padding: 0 24px;
+    font-size: 0.84rem;
+  }
+
+  .inactive-notice-arabic {
+    font-size: 0.92rem;
+  }
+
+  body.has-inactive-account-notice {
+    padding-top: calc(var(--nav-height, 64px) + 56px);
+  }
+
+  .inactive-notice-track {
+    animation-duration: 48s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inactive-notice-track {
+    animation: none;
+    width: 100%;
+    justify-content: center;
+    white-space: normal;
+  }
+
+  .inactive-notice-message {
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+    padding: 8px 16px;
+  }
+
+  .inactive-notice-message:nth-child(2) {
+    display: none;
+  }
+
+  .inactive-notice-viewport {
+    white-space: normal;
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+}
