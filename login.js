@@ -69,47 +69,41 @@ document.addEventListener("DOMContentLoaded", () => {
       // ===========================
       if (selectedRole === "student") {
         const { data: matches, error } = await supabase
-          .rpc("verify_student_login", { p_email: email, p_password: password });
+          .rpc("login_student_with_session", { p_email: email, p_password: password });
 
         const student = matches && matches.length > 0 ? matches[0] : null;
 
-        if (error || !student) {
+        if (error || !student || !student.session_token || !student.session_expires_at) {
+          console.error("Student session login failed:", error);
           alert(t("Invalid login credentials"));
           return;
         }
 
+        const currentStudent = JSON.stringify({
+          matric_number: student.matric_number,
+          fullname: student.fullname,
+          email: student.email,
+          level: student.level_arabic,
+          batch: student.batch,
+          country: student.country,
+          plan_type: student.plan_type
+        });
+
         sessionStorage.setItem("role", "student");
         sessionStorage.setItem("matric", student.matric_number);
+        sessionStorage.setItem("currentStudent", currentStudent);
+        sessionStorage.setItem("studentSessionToken", student.session_token);
 
-        sessionStorage.setItem(
-          "currentStudent",
-          JSON.stringify({
-            matric_number: student.matric_number,
-            fullname: student.fullname,
-            email: student.email,
-            level: student.level_arabic,
-            batch: student.batch,
-            country: student.country,
-            plan_type: student.plan_type
-          })
-        );
-
-        // Persist student session for 14 days
-const studentSession = {
-  role: "student",
-  matric: student.matric_number,
-  currentStudent: JSON.stringify({
-    matric_number: student.matric_number,
-    fullname: student.fullname,
-    email: student.email,
-    level: student.level_arabic,
-    batch: student.batch,
-    country: student.country,
-    plan_type: student.plan_type
-  }),
-  expiresAt: Date.now() + (14 * 24 * 60 * 60 * 1000) // 14 days
-};
-localStorage.setItem("studentSession", JSON.stringify(studentSession));
+        // Keep the existing 14-day remembered student session, now backed by
+        // a server-verifiable token rather than a browser-supplied matric alone.
+        const studentSession = {
+          role: "student",
+          matric: student.matric_number,
+          currentStudent,
+          sessionToken: student.session_token,
+          expiresAt: new Date(student.session_expires_at).getTime()
+        };
+        localStorage.setItem("studentSession", JSON.stringify(studentSession));
 
         username = student.fullname;
         redirectPage = "students-dashboard.html";
