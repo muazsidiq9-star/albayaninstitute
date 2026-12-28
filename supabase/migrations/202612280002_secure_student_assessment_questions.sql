@@ -119,7 +119,7 @@ begin
       select 1
       from public.payments p
       where p.matric_number = v_matric
-        and p.month = to_char(now(), 'FMMonth YYYY')
+        and p.month = to_char(now() at time zone 'Africa/Lagos', 'FMMonth YYYY')
         and lower(btrim(coalesce(p.status, ''))) = 'paid'
         and coalesce(p.deleted, false) = false
     ) into v_has_paid;
