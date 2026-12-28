@@ -72,13 +72,15 @@ const norm = v => String(v ?? "").trim().toLowerCase();
 async function loadTimetable(matric) {
   try {
     // 0. The student's current level + batch
-    const { data: student, error: stuErr } = await db
-      .from("students")
-      .select("level_arabic, batch")
-      .eq("matric_number", matric)
-      .maybeSingle();
-
-    if (stuErr) throw stuErr;
+    const sessionToken = sessionStorage.getItem("studentSessionToken");
+    if (!sessionToken) throw new Error("Secure student session is missing. Please sign in again.");
+    const { data: accessData, error: accessError } = await db.rpc(
+      "get_student_course_access_data",
+      { p_token: sessionToken }
+    );
+    if (accessError) throw accessError;
+    if (!accessData?.student) throw new Error("Your active student session could not be verified.");
+    const student = accessData.student;
 
     const myLevel = norm(student && student.level_arabic);
     const myBatch = norm(student && student.batch);
@@ -99,27 +101,13 @@ async function loadTimetable(matric) {
     };
 
     // 1. Which courses is this student actually registered for?
-    const { data: registrations, error: regErr } = await db
-      .from("course_registrations")
-      .select("course_id")
-      .eq("matric_number", matric);
-
-    if (regErr) throw regErr;
-
-    const registeredCourseIds = (registrations || []).map(r => r.course_id).filter(Boolean);
+    const registeredCourseIds = accessData.registered_course_ids || [];
     const registeredCourseSet = new Set(registeredCourseIds);
 
     // 1b. Course-level bypass (course_access_overrides): courses this
     //     student was granted access to directly, without a normal
     //     registration row (e.g. carryover/transfer).
-    const { data: courseOverrides, error: courseOverrideErr } = await db
-      .from("course_access_overrides")
-      .select("course_id")
-      .eq("matric_number", matric);
-
-    if (courseOverrideErr) throw courseOverrideErr;
-
-    const overrideCourseIds = (courseOverrides || []).map(o => o.course_id).filter(Boolean);
+    const overrideCourseIds = accessData.course_override_ids || [];
     const overrideCourseSet = new Set(overrideCourseIds);
     const courseIds = [...new Set([...registeredCourseIds, ...overrideCourseIds])];
 
@@ -127,14 +115,7 @@ async function loadTimetable(matric) {
     //     student's own individually-granted assessment ids (e.g. a
     //     resit/makeup), which may belong to a course outside the lists
     //     above entirely.
-    const { data: myAssessmentOverrides, error: myOverrideErr } = await db
-      .from("assessment_access_overrides")
-      .select("assessment_id")
-      .eq("matric_number", matric);
-
-    if (myOverrideErr) throw myOverrideErr;
-
-    const myOverrideAssessmentIds = (myAssessmentOverrides || []).map(o => o.assessment_id);
+    const myOverrideAssessmentIds = accessData.assessment_override_ids || [];
     const myOverrideSet = new Set(myOverrideAssessmentIds);
 
     // 2. Pull assessments:
