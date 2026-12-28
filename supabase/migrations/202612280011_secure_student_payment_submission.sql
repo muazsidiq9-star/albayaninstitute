@@ -61,7 +61,6 @@ begin
   from public.payments p
   where p.matric_number = v_student.matric_number
     and p.month = btrim(p_month)
-    and coalesce(p.deleted, false) = false
   limit 1;
 
   return jsonb_build_object(
@@ -144,7 +143,6 @@ begin
   from public.payments p
   where p.matric_number = v_student.matric_number
     and p.month = btrim(p_month)
-    and coalesce(p.deleted, false) = false
   for update;
 
   if v_existing.id is not null and lower(coalesce(v_existing.status, '')) = 'paid' then
@@ -177,6 +175,7 @@ begin
         payment_date = p_payment_date,
         receipt_url = v_receipt_url,
         status = 'pending',
+        deleted = false,
         last_edited_by = v_student.email,
         updated_at = now()
     where id = v_existing.id
