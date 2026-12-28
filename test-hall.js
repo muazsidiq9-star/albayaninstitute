@@ -994,9 +994,15 @@ document.getElementById('backToExamBtn').addEventListener('click', () => {
     reviewModal.style.display = 'none';
 });
 
-document.getElementById('logoutBtn').onclick = () => {
-
+document.getElementById('logoutBtn').onclick = async () => {
+    const token = sessionStorage.getItem("studentSessionToken");
+    if (token) {
+        try { await supabaseClient.rpc("revoke_student_session", { p_token: token }); }
+        catch (e) { console.warn("Session revocation request failed:", e); }
+    }
     sessionStorage.clear();
-
+    localStorage.removeItem("studentSession");
+    localStorage.removeItem("inactiveNoticeMatric");
+    localStorage.removeItem("inactiveNoticeStatus");
     window.location.href = "login.html";
 };
