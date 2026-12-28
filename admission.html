@@ -214,11 +214,13 @@ function ensureStudentSession() {
     if (!studentAuthorized) return;
     const matricNumber = sessionStorage.getItem("matric");
 
-    const { data, error } = await sb
-      .from("students")
-      .select("fullname, email, matric_number, level_arabic, batch, country, passport_url, admission_approved")
-      .eq("matric_number", matricNumber)
-      .single();
+    const token = sessionStorage.getItem("studentSessionToken");
+    if (!token) return;
+    const { data: portalData, error } = await sb.rpc(
+      "get_student_academic_data",
+      { p_token: token }
+    );
+    const data = portalData?.student;
 
     if (error || !data) return;
 
