@@ -122,6 +122,7 @@ begin
      or p_payment_method is null or length(btrim(p_payment_method)) < 2
      or length(btrim(p_payment_method)) > 80
      or p_amount is null or p_amount <= 0 or p_amount > 10000000
+     or p_currency is null
      or p_currency not in ('NGN', 'GHS', 'SLE', 'USD') then
     raise exception 'Please provide valid payment details.';
   end if;
