@@ -814,7 +814,7 @@ function ensureStudentSession() {
 
     // Throws on query error so a network/RLS failure shows "Failed to Load"
     // rather than wrongly telling the student they owe money.
-    async function hasClearedFees(student) {
+    async function hasClearedFees(student, academicData) {
       // Graduates no longer pay monthly. Admin only tags a student as
       // graduated once their clearance is done, so this skips the check.
       const st = String(student && student.status || "").trim().toLowerCase();
@@ -825,40 +825,18 @@ function ensureStudentSession() {
       // row for the current month means nothing is due this month (e.g. a
       // holiday/break between levels), not that payment is outstanding.
       // Block only when the current month was billed and is still unpaid.
-      const monthNames = [
-        "January","February","March","April","May","June",
-        "July","August","September","October","November","December"
-      ];
-      // Months are stored with the year, e.g. "October 2026"
-      const nowDate = new Date();
-      const currentMonthKey = `${monthNames[nowDate.getMonth()]} ${nowDate.getFullYear()}`;
-
-      const { data, error } = await sb
-        .from("student_fee_status")
-        .select("status")
-        .eq("matric_number", matric)
-        .eq("month", currentMonthKey)
-        .limit(1);
-
-      if (error) throw error;
-
-      // No row billed for this month -> nothing due -> cleared
-      if (!data || !data.length) return true;
-
-      return data[0].status !== "unpaid";
+      const currentRows = academicData.current_fee_status || [];
+      // No row billed for this month means no fee is currently due.
+      if (!currentRows.length) return true;
+      return String(currentRows[0].status || "").toLowerCase() !== "unpaid";
     }
 
     async function renderFeeDenied(container) {
       let detail = "";
       let months = "";
       try {
-        const { data: outstanding } = await sb
-          .from("student_fee_status")
-          .select("month, amount_due, currency")
-          .eq("matric_number", matric)
-          .eq("status", "unpaid");
-
-        months = [...new Set((outstanding || []).map(o => o.month))].join(", ");
+        const outstanding = academicData?.outstanding_fees || [];
+        months = [...new Set(outstanding.map(o => o.month))].join(", ");
         const total = formatGroupedTotals(outstanding, "amount_due");
         if (total) {
           detail = `<br><b style="color:#b91c1c;">${total}</b>${months ? ` — <b>${months}</b>` : ""}`;
@@ -899,29 +877,25 @@ function ensureStudentSession() {
       const programmePanel   = document.getElementById("programmeCertPanel");
 
       try {
-        const { data: student, error: studentError } = await sb
-          .from("students")
-          .select("fullname, matric_number, level_arabic, batch, status")
-          .eq("matric_number", matric)
-          .single();
+        const token = sessionStorage.getItem("studentSessionToken");
+        if (!token) throw new Error("Secure student session is missing.");
+        const { data: certificateData, error: certificateError } = await sb.rpc(
+          "get_student_certificates",
+          { p_token: token }
+        );
+        if (certificateError || !certificateData?.student) {
+          throw certificateError || new Error("Your active student session could not be verified.");
+        }
 
-        if (studentError || !student) throw new Error("Student not found");
+        const student = certificateData.student;
 
-        // Owing students get no certificates rendered at all
-        if (!(await hasClearedFees(student))) {
-          await renderFeeDenied(container);
+        // Owing students get no certificates rendered at all.
+        if (!(await hasClearedFees(student, certificateData))) {
+          await renderFeeDenied(container, certificateData);
           return;
         }
 
-        const { data: certs, error: certError } = await sb
-          .from("certificates")
-          .select("*")
-          .eq("matric_number", matric)
-          .eq("revoked", false)
-          .eq("deleted", false)
-          .order("issued_at", { ascending: false });
-
-        if (certError) throw certError;
+        const certs = certificateData.certificates || [];
 
         // Certs are always fetched together, then split client-side by
         // cert_type ('level' | 'programme') into the two tab panels below.
