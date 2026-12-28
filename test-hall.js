@@ -740,6 +740,11 @@ nextBtn.addEventListener('click', async () => {
 // ================= SAVE ANSWER =================
 async function saveAnswer() {
 
+    if (
+        !window.AlBayanStudentAccess ||
+        !(await window.AlBayanStudentAccess.requireActiveStudent())
+    ) return false;
+
     const q = questions[currentIndex];
 
     if (!q) return;
@@ -779,7 +784,10 @@ async function saveAnswer() {
 
     if (error) {
         console.error("Save answer error:", error);
+        return false;
     }
+
+    return true;
 }
 
 function saveExamState() {
@@ -923,7 +931,8 @@ reviewBtn.addEventListener('click', async () => {
 
         li.addEventListener('click', async () => {
 
-            await saveAnswer();
+            const answerSaved = await saveAnswer();
+        if (!answerSaved) return;
 
             currentIndex = idx;
 
