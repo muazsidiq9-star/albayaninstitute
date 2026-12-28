@@ -19,19 +19,24 @@ document.addEventListener("DOMContentLoaded", async () => {
   console.log("👤 My courses — matric:", matric);
 
   try {
-    const { data, error } = await sb
-      .from("course_registrations")
-      .select(`
-        id,
-        level,
-        batch,
-        courses (
-          id,
-          course_name,
-          course_levels ( level )
-        )
-      `)
-      .eq("matric_number", matric);
+    const sessionToken = sessionStorage.getItem("studentSessionToken");
+    if (!sessionToken) throw new Error("Secure student session is missing. Please sign in again.");
+
+    const { data: courseRows, error } = await sb.rpc(
+      "get_student_registered_courses",
+      { p_token: sessionToken }
+    );
+
+    const data = (courseRows || []).map(row => ({
+      id: row.id,
+      level: row.level,
+      batch: row.batch,
+      courses: {
+        id: row.course_id,
+        course_name: row.course_name,
+        course_levels: (row.levels || []).map(level => ({ level }))
+      }
+    }));
 
     if (error) {
       console.error("❌ Fetch error:", error);
@@ -118,10 +123,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
         try {
           console.log("🗑️ Unregister id:", id);
-          const { error } = await sb
-            .from("course_registrations")
-            .delete()
-            .eq("id", id);
+          const { data: removed, error } = await sb.rpc(
+            "unregister_student_course",
+            { p_token: sessionToken, p_registration_id: id }
+          );
+
+          if (!error && removed !== true) {
+            alert("The course could not be removed. Please refresh and try again.");
+            return;
+          }
 
           if (error) {
             console.error("❌ Delete error:", error);
