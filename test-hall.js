@@ -438,15 +438,31 @@ finalSubmitBtn.disabled = true;
         return;
     }
 
-    const { data, error } = await supabaseClient
-        .from('questions')
-        .select('*')
-        .eq('assessment_id', assessmentId)
-        .neq('deleted', true)
-        .order('question_order', { ascending: true });
+    // The public questions table contains answer keys. Fetch only the
+    // student-safe projection through a server-verified session RPC.
+    const sessionToken = sessionStorage.getItem("studentSessionToken");
+    if (!sessionToken) {
+        examMessage.textContent = "Your secure session has expired. Please sign in again.";
+        window.location.replace("login.html");
+        return;
+    }
 
-    if (error || !data || data.length === 0) {
-        examMessage.textContent = "No questions available";
+    const { data, error } = await supabaseClient.rpc(
+        "get_student_assessment_questions",
+        {
+            p_token: sessionToken,
+            p_assessment_id: assessmentId
+        }
+    );
+
+    if (error) {
+        console.error("Secure question delivery failed:", error);
+        examMessage.textContent = "Unable to verify your access or load the questions. Please refresh or contact administration.";
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        examMessage.textContent = "This assessment is unavailable for your account. Please contact administration if you believe this is an error.";
         return;
     }
 
