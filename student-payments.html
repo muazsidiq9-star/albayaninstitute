@@ -203,18 +203,17 @@
       if (!matric) return;
 
       try {
-        const { data: payments, error } = await sb
-          .from("payments")
-          .select("amount, currency, month, status, created_at, id")
-          .eq("matric_number", matric)
-          .order("created_at", { ascending: false });
+        const token = sessionStorage.getItem("studentSessionToken");
+        if (!token) throw new Error("Secure student session is missing.");
+        const { data: academicData, error } = await sb.rpc(
+          "get_student_academic_data",
+          { p_token: token }
+        );
         if (error) throw error;
+        if (!academicData?.student) throw new Error("Your active student session could not be verified.");
 
-        const { data: outstanding } = await sb
-          .from("student_fee_status")
-          .select("month, amount_due, currency")
-          .eq("matric_number", matric)
-          .eq("status", "unpaid");
+        const payments = academicData.payments || [];
+        const outstanding = academicData.outstanding_fees || [];
 
         const uniqueMonths     = [...new Set((outstanding || []).map(o => o.month))];
         const hasOutstanding   = (outstanding || []).length > 0;
@@ -622,15 +621,20 @@
       const matric = sessionStorage.getItem("matric");
       if (!matric) return alert("Student info missing");
 
-      const { data: student, error: studentError } = await sb
-        .from("students").select("fullname, matric_number, level_arabic, email")
-        .eq("matric_number", matric).single();
-      if (studentError) return alert("Failed to fetch student info");
+      const token = sessionStorage.getItem("studentSessionToken");
+      if (!token) return alert("Your session has expired. Please sign in again.");
 
-      const { data: payments, error: paymentError } = await sb
-        .from("payments").select("*").eq("matric_number", matric)
-        .order("created_at", { ascending: true });
-      if (paymentError || !payments) return alert("Failed to fetch payments");
+      const { data: academicData, error } = await sb.rpc(
+        "get_student_academic_data",
+        { p_token: token }
+      );
+      if (error || !academicData?.student) return alert("Failed to verify student information.");
+
+      const student = academicData.student;
+      const payments = [...(academicData.payments || [])].sort(
+        (a, b) => new Date(a.created_at) - new Date(b.created_at)
+      );
+      if (!payments.length) return alert("No payment records were found.");
 
       await generateReceiptPDF(payments, student, { all: !single });
     }
