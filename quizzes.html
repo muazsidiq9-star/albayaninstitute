@@ -1945,13 +1945,29 @@ document.body.style.overflow =
   if (logoutBtn && !isGuestUser()) {
     logoutBtn.hidden = false;
     if (logoutDivider) logoutDivider.hidden = false;
-    logoutBtn.addEventListener("click", () => {
+    logoutBtn.addEventListener("click", async () => {
       closeMenu();
       if (!confirm("Log out of your student account?")) return;
+      const token = sessionStorage.getItem("studentSessionToken");
+      if (token && window.supabase?.createClient) {
+        try {
+          const client = window.supabase.createClient(
+            "https://cjrpjekmqrckozrbtwps.supabase.co",
+            "sb_publishable_nR5kvC32lYVX0OflJM8sUA_tBaqRy1b",
+            { auth: { persistSession: false, autoRefreshToken: false } }
+          );
+          await client.rpc("revoke_student_session", { p_token: token });
+        } catch (e) {
+          console.warn("Session revocation request failed:", e);
+        }
+      }
       localStorage.removeItem("studentSession");
+      localStorage.removeItem("inactiveNoticeMatric");
+      localStorage.removeItem("inactiveNoticeStatus");
       sessionStorage.removeItem("role");
       sessionStorage.removeItem("matric");
       sessionStorage.removeItem("currentStudent");
+      sessionStorage.removeItem("studentSessionToken");
       location.reload();
     });
   }
