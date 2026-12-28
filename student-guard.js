@@ -11,6 +11,15 @@
   const SUPABASE_URL = "https://cjrpjekmqrckozrbtwps.supabase.co";
   const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_nR5kvC32lYVX0OflJM8sUA_tBaqRy1b";
   const WHATSAPP_NUMBER = "2347054711066";
+  const INACTIVE_RESTRICTED_PAGES = new Set([
+    "register-courses.html",
+    "my-courses.html",
+    "test-welcome.html",
+    "test-hall.html",
+    "student-exam-timetable.html",
+    "student-grades.html",
+    "my-certificate.html"
+  ]);
 
   function clearStudentSession() {
     sessionStorage.clear();
@@ -175,6 +184,12 @@
         localStorage.setItem("inactiveNoticeMatric", matric);
         localStorage.setItem("inactiveNoticeStatus", "inactive");
         await showInactiveAccountNotice();
+
+        const currentPage = location.pathname.split("/").pop().toLowerCase();
+        if (INACTIVE_RESTRICTED_PAGES.has(currentPage)) {
+          window.location.replace("students-dashboard.html");
+          return;
+        }
       } else {
         if (cachedMatric === matric) {
           localStorage.removeItem("inactiveNoticeMatric");
