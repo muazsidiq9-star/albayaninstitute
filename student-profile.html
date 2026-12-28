@@ -407,6 +407,7 @@
     const SUPABASE_URL = "https://cjrpjekmqrckozrbtwps.supabase.co";
     const SUPABASE_KEY = "sb_publishable_nR5kvC32lYVX0OflJM8sUA_tBaqRy1b";
     const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    let currentStudentProfile = null;
 
     // ===== Student Guard =====
     const DEV_BYPASS = false;
@@ -425,13 +426,16 @@
       const matricNumber = sessionStorage.getItem("matric");
       if (!matricNumber) return;
       try {
-       const { data, error } = await sb
-          .from("students")
-          .select("fullname, email, whatsapp, matric_number, level_arabic, batch, country, passport_url, passport_path")
-          .eq("matric_number", matricNumber)
-          .single();
+        const token = sessionStorage.getItem("studentSessionToken");
+        if (!token) throw new Error("Secure student session is missing.");
+        const { data: profileData, error } = await sb.rpc(
+          "get_student_academic_data",
+          { p_token: token }
+        );
         if (error) throw error;
-        if (!data) return;
+        if (!profileData?.student) throw new Error("Your active student session could not be verified.");
+        const data = profileData.student;
+        currentStudentProfile = data;
         document.querySelector('.fullname').textContent = data.fullname || 'Student Name';
         document.querySelector('.value.email').textContent = data.email || '';
         
@@ -520,60 +524,20 @@ matricEl.setAttribute('dir', 'ltr');
     }
 
     async function saveProfileChanges() {
-  const matric = sessionStorage.getItem("matric");
-
+  const token = sessionStorage.getItem("studentSessionToken");
   const fullname = document.getElementById("editFullname").value.trim();
   const email = document.getElementById("editEmail").value.trim();
   const whatsapp = document.getElementById("editWhatsapp").value.trim();
   const country = document.getElementById("editCountry").value.trim();
   const passportFile = document.getElementById("editPassport").files[0];
 
+  if (!token) return alert(t("Your session has expired. Please sign in again."));
   if (!fullname || !email || !whatsapp || !country) {
     return alert(t("Please fill all required fields"));
   }
 
+  let uploadedPath = null;
   try {
-    let passport_url = null;
-    let passport_path = null;
-
-    // ===========================
-    // 1. GET CURRENT PASSPORT FIRST
-    // ===========================
-    const { data: current } = await sb
-      .from("students")
-      .select("passport_url, passport_path")
-      .eq("matric_number", matric)
-      .single();
-
-    const oldPassport = current?.passport_url;
-    const oldPassportPath = current?.passport_path;
-
-    // ===========================
-    // 2. DELETE OLD PASSPORT IF NEW ONE IS UPLOADED
-    // ===========================
-    if (passportFile && (oldPassportPath || oldPassport)) {
-      try {
-        // Prefer the stored path (reliable); fall back to parsing the public URL
-        // for older rows that were saved before passport_path existed.
-        const oldPath = oldPassportPath || oldPassport?.split("/passports/")[1];
-
-        if (oldPath) {
-          const { error: deleteError } = await sb.storage
-            .from("passports")
-            .remove([oldPath]);
-
-          if (deleteError) {
-            console.warn("Old passport delete failed:", deleteError.message);
-          }
-        }
-      } catch (e) {
-        console.warn("Passport cleanup error:", e);
-      }
-    }
-
-    // ===========================
-    // 3. UPLOAD NEW PASSPORT
-    // ===========================
     if (passportFile) {
       let fileToUpload;
       try {
@@ -588,64 +552,50 @@ matricEl.setAttribute('dir', 'ltr');
         fileToUpload = passportFile;
       }
 
-      const fileName = `${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`;
-
+      uploadedPath = `${Date.now()}_${Math.random().toString(36).slice(2)}.jpg`;
       const { error: uploadError } = await sb.storage
         .from("passports")
-        .upload(fileName, fileToUpload, {
-          cacheControl: "31536000", // filenames are unique per upload, safe to cache for a year
+        .upload(uploadedPath, fileToUpload, {
+          cacheControl: "31536000",
           contentType: "image/jpeg",
           upsert: false
         });
+      if (uploadError) throw uploadError;
+    }
 
-      if (uploadError) {
-        console.error(uploadError);
-        return alert(t("Passport upload failed"));
-      }
+    const { data: updated, error } = await sb.rpc("update_student_profile", {
+      p_token: token,
+      p_fullname: fullname,
+      p_email: email,
+      p_whatsapp: whatsapp,
+      p_country: country,
+      p_passport_path: uploadedPath
+    });
 
-      passport_url = sb.storage
+    if (error) throw error;
+    if (updated !== true) throw new Error("The server did not confirm the profile update.");
+
+    const oldPath = currentStudentProfile?.passport_path;
+    if (uploadedPath && oldPath && oldPath !== uploadedPath) {
+      const { error: cleanupError } = await sb.storage
         .from("passports")
-        .getPublicUrl(fileName).data.publicUrl;
-      passport_path = fileName;
-    }
-
-    // ===========================
-    // 4. UPDATE STUDENT RECORD
-    // ===========================
-    const updateData = {
-      fullname,
-      email,
-      whatsapp,
-      country
-    };
-
-    if (passport_url) {
-      updateData.passport_url = passport_url;
-      updateData.passport_path = passport_path;
-    }
-
-    const { error } = await sb
-      .from("students")
-      .update(updateData)
-      .eq("matric_number", matric);
-
-    if (error) {
-      console.error(error);
-      return alert(t("Profile update failed"));
+        .remove([oldPath]);
+      if (cleanupError) console.warn("Previous passport cleanup failed:", cleanupError.message);
     }
 
     closeEditProfileModal();
-    loadStudentProfile();
-
+    await loadStudentProfile();
     alert(t("Profile updated successfully"));
-
   } catch (err) {
+    if (uploadedPath) {
+      await sb.storage.from("passports").remove([uploadedPath]).catch(() => {});
+    }
     console.error("Profile update error:", err);
-    alert(t("Something went wrong"));
+    alert(err.message || t("Profile update failed"));
   }
 }
 
-    // ===== Change Password =====
+// ===== Change Password =====
     const changeBtn = document.getElementById('changePasswordBtn');
     const passwordMessage = document.getElementById('passwordMessage');
     if (changeBtn) {
