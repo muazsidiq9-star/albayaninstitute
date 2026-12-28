@@ -17,6 +17,7 @@ const DEV_BYPASS = false;
           sessionStorage.setItem("role", saved.role);
           sessionStorage.setItem("matric", saved.matric);
           sessionStorage.setItem("currentStudent", saved.currentStudent);
+          if (saved.sessionToken) sessionStorage.setItem("studentSessionToken", saved.sessionToken);
         } else {
           // Expired — clean up
           localStorage.removeItem("studentSession");
@@ -679,10 +680,17 @@ document.addEventListener(
 // ===========================
 const logoutBtn = document.getElementById("logoutBtn");
 if (logoutBtn) {
-  logoutBtn.addEventListener("click", () => {
+  logoutBtn.addEventListener("click", async () => {
+  const token = sessionStorage.getItem("studentSessionToken");
+  if (token) {
+    try { await sb.rpc("revoke_student_session", { p_token: token }); }
+    catch (e) { console.warn("Session revocation request failed:", e); }
+  }
   sessionStorage.clear();
   localStorage.removeItem("rememberedEmail");
-  localStorage.removeItem("studentSession"); // 👈 add this
+  localStorage.removeItem("studentSession");
+  localStorage.removeItem("inactiveNoticeMatric");
+  localStorage.removeItem("inactiveNoticeStatus");
   window.location.href = "login.html";
 });
 }
