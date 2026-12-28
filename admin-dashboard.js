@@ -236,7 +236,18 @@ document.addEventListener("DOMContentLoaded", async () => {
       searchInputId: "searchStudents",
       filters: [
         { selectId: "studentsLevelFilter", dataKey: "level" },
-        { selectId: "studentsBatchFilter", dataKey: "batch" }
+        { selectId: "studentsBatchFilter", dataKey: "batch" },
+        {
+          selectId: "studentStatsFilter",
+          dataKey: "status",
+          match: (row, value) => {
+            if (!value) return true;
+            const deleted = row.dataset.deleted === "true";
+            if (value === "all") return true;
+            if (value === "current") return !deleted;
+            return !deleted && String(row.dataset.status || "").toLowerCase() === value;
+          }
+        }
       ]
     });
     enableTableFiltering("payments-table", {
@@ -801,6 +812,22 @@ function renderPaymentStats() {
   applyStatsVisibility();
 }
 
+function renderStudentStats(rows) {
+  const select = document.getElementById("studentStatsFilter");
+  const countEl = document.getElementById("totalStudents");
+  if (!countEl) return;
+
+  const all = rows || [];
+  const current = all.filter(s => !s.deleted);
+  const active = current.filter(s => String(s.status || "active").toLowerCase() === "active");
+  const inactive = current.filter(s => String(s.status || "").toLowerCase() === "inactive");
+  const counts = { all: all.length, current: current.length, active: active.length, inactive: inactive.length };
+  const selected = select?.value || "current";
+  countEl.dataset.value = counts[selected] ?? counts.current;
+  countEl.textContent = countEl.dataset.value;
+  applyStatsVisibility();
+}
+
 async function loadStats() {
   // NOTE: no `role` argument on purpose. Four callers (add student, add /
   // edit payment, confirm payment, permanent delete) call loadStats() with
@@ -813,15 +840,11 @@ async function loadStats() {
     const canViewPayments = can("tab-payments");
 
     if (canViewStudents) {
-      const { count: studentCount, error: sErr } = await db
+      const { data: studentRows, error: sErr } = await db
         .from("students")
-        .select("*", { count: "exact", head: true });
+        .select("status, deleted");
 
-      if (!sErr) {
-        const el = document.getElementById("totalStudents");
-        el.dataset.value = studentCount || 0;
-        el.textContent = el.dataset.value;
-      }
+      if (!sErr) renderStudentStats(studentRows || []);
     }
 
     const monthSel = document.getElementById("statsMonthFilter");
@@ -861,6 +884,15 @@ async function loadStats() {
         }
         renderPaymentStats();
       }
+    }
+
+    const studentStatsFilter = document.getElementById("studentStatsFilter");
+    if (studentStatsFilter && !studentStatsFilter.dataset.ready) {
+      studentStatsFilter.dataset.ready = "1";
+      studentStatsFilter.addEventListener("change", () => {
+        renderStudentStats(window.studentsAllRowCache || []);
+        document.getElementById("students-table")?._applyRowFilters?.();
+      });
     }
 
     applyStatsVisibility();
@@ -1138,7 +1170,7 @@ function sdVal(v) {
 }
 
 function openStudentDetails(id) {
-  const s = (window.studentsRowCache || []).find(x => String(x.id) === String(id));
+  const s = (window.studentsAllRowCache || window.studentsRowCache || []).find(x => String(x.id) === String(id));
   const body = document.getElementById("studentDetailsBody");
   if (!s || !body) return;
   window.currentDetailsStudentId = s.id;
@@ -1237,6 +1269,8 @@ function openStudentDetails(id) {
     </div>
   `;
 
+  const detailsEditButton = document.querySelector("#studentDetailsModal .student-write-btn");
+  if (detailsEditButton) detailsEditButton.style.display = s.deleted ? "none" : "";
   document.getElementById("studentDetailsModal").classList.add("show");
 }
 
@@ -1308,7 +1342,7 @@ function buildStudentDetailsText(s, full) {
 }
 
 async function copyStudentDetails(full) {
-  const s = (window.studentsRowCache || []).find(x => String(x.id) === String(window.currentDetailsStudentId));
+  const s = (window.studentsAllRowCache || window.studentsRowCache || []).find(x => String(x.id) === String(window.currentDetailsStudentId));
   if (!s) return;
   const text = buildStudentDetailsText(s, !!full);
 
@@ -1343,21 +1377,35 @@ function editFromStudentDetails() {
 /* ---- STUDENT DETAILS END ---- */
 
 async function loadStudents() {
-  const { data } = await db
+  const { data, error } = await db
     .from("students")
     .select("*")
-    .eq("deleted", false)
     .order("created_at", { ascending: false });
 
-  window.studentsRowCache = data || [];
-  populateBatchFilterOptions("studentsBatchFilter", window.studentsRowCache);
+  if (error) {
+    console.error("Failed to load students:", error);
+    showToast(t("Failed to load students"));
+    return;
+  }
+
+  // Keep the full set for the All view, while existing student workflows
+  // continue to use the non-deleted cache.
+  window.studentsAllRowCache = data || [];
+  window.studentsRowCache = window.studentsAllRowCache.filter(s => !s.deleted);
+  renderStudentStats(window.studentsAllRowCache);
+  populateBatchFilterOptions("studentsBatchFilter", window.studentsAllRowCache);
 
   const tbody = document.querySelector("#students-table tbody");
   if (!tbody) return;
 
   if (!window.editingStudentId) {
-    renderTableRowsDiff(tbody, data, "id", s => ({
-      dataset: { level: s.level_arabic || "", batch: s.batch || "" },
+    renderTableRowsDiff(tbody, window.studentsAllRowCache, "id", s => ({
+      dataset: {
+        level: s.level_arabic || "",
+        batch: s.batch || "",
+        status: String(s.status || "active").toLowerCase(),
+        deleted: s.deleted ? "true" : "false"
+      },
       html: `
         <td>
           ${s.passport_url
@@ -1386,39 +1434,34 @@ async function loadStudents() {
         <td>${escHtml(s.batch || "—")}</td>
         <td>${escHtml(s.plan_type || "—")}</td>
         <td>${s.amount_due != null ? formatMoney(s.amount_due, s.currency_due) : "—"}</td>
-        <td>${escHtml(t(s.status))}</td>
+        <td>
+          <span class="student-status-badge ${s.deleted ? "deleted" : String(s.status || "active").toLowerCase() === "active" ? "active" : "inactive"}">
+            ${s.deleted ? t("Deleted") : escHtml(t(s.status || "active"))}
+          </span>
+        </td>
         <td>
           <span class="approval-status ${s.admission_approved ? 'approved' : 'not-approved'}">
             ${s.admission_approved ? t('✅ Approved') : t('❌ Not Approved')}
           </span>
         </td>
         <td class="student-action-col">
-          ${s.admission_approved ? '' : `<button class="btn-approve" onclick="approveStudent('${s.id}')">${t("Approve")}</button>`}
+          ${s.deleted ? "" : (s.admission_approved ? "" : `<button class="btn-approve" onclick="approveStudent('${s.id}')">${t("Approve")}</button>`)}
+          ${!s.deleted && window.canDo?.("students") && !STUDENTS_READ_ONLY_ROLES.includes(window.currentRole)
+            ? `<button class="btn btn-small student-status-toggle" onclick="toggleStudentStatus('${s.id}')">${String(s.status || "active").toLowerCase() === "active" ? t("Deactivate") : t("Activate")}</button>`
+            : ""}
         </td>
         <td>
-          <button class="btn btn-small" onclick="openStudentCoursesModal('${jsAttrArg(s.matric_number)}', '${jsAttrArg(s.fullname)}')">
-            📚 ${t("Courses")}
-          </button>
+          ${s.deleted ? "" : `<button class="btn btn-small" onclick="openStudentCoursesModal('${jsAttrArg(s.matric_number)}', '${jsAttrArg(s.fullname)}')">📚 ${t("Courses")}</button>`}
         </td>
         <td class="student-action-col">
-          <button class="btn btn-small" onclick="emailStudentWelcome('${s.id}')">
-            ${t("Send Email")}
-          </button>
+          ${s.deleted ? "" : `<button class="btn btn-small" onclick="emailStudentWelcome('${s.id}')">${t("Send Email")}</button>`}
         </td>
-        <td class="student-action-col"><button class="btn btn-edit" onclick="editStudent('${s.id}')">${t("Edit")}</button></td>
+        <td class="student-action-col">${s.deleted ? "" : `<button class="btn btn-edit" onclick="editStudent('${s.id}')">${t("Edit")}</button>`}</td>
+        <td class="student-action-col">${s.deleted ? "" : `<button class="btn btn-delete" onclick="deleteStudent('${s.id}')">${t("Delete")}</button>`}</td>
+        <td class="student-action-col">${s.deleted ? "" : `<button class="btn btn-danger" onclick="permanentDeleteStudent('${s.id}')">🗑️</button>`}</td>
         <td class="student-action-col">
-  <button class="btn btn-delete"
-          onclick="deleteStudent('${s.id}')">
-    ${t("Delete")}
-  </button>
-  </td>
-   <td class="student-action-col">
-  <button class="btn btn-danger"
-          onclick="permanentDeleteStudent('${s.id}')">
-    🗑️
-  </button>
-</td>
-        <td class="student-action-col"><button class="btn btn-cert" onclick="openCertificateModal('${s.id}', '${jsAttrArg(s.matric_number)}', '${jsAttrArg(s.fullname)}', '${jsAttrArg(s.level_arabic)}', '${jsAttrArg(s.batch || "")}')">🎓 ${t("Issue")}</button></td>
+          ${s.deleted ? "" : `<button class="btn btn-cert" onclick="openCertificateModal('${s.id}', '${jsAttrArg(s.matric_number)}', '${jsAttrArg(s.fullname)}', '${jsAttrArg(s.level_arabic)}', '${jsAttrArg(s.batch || "")}')">🎓 ${t("Issue")}</button>`}
+        </td>
       `
     }));
   }
@@ -1427,6 +1470,42 @@ async function loadStudents() {
   document.getElementById("students-table")?._applyRowFilters?.();
   window.reTranslate?.();
 }
+
+async function toggleStudentStatus(studentId) {
+  if (!window.canDo?.("students") || STUDENTS_READ_ONLY_ROLES.includes(window.currentRole)) {
+    alert(t("You do not have permission to change student status."));
+    return;
+  }
+
+  const student = (window.studentsRowCache || []).find(s => String(s.id) === String(studentId));
+  if (!student || student.deleted) return;
+
+  const current = String(student.status || "active").toLowerCase();
+  const next = current === "active" ? "inactive" : "active";
+  const action = next === "inactive" ? t("deactivate") : t("activate");
+  if (!confirm(`${t("Are you sure you want to")} ${action} ${student.fullname}?`)) return;
+
+  try {
+    const { data, error } = await db
+      .from("students")
+      .update({ status: next })
+      .eq("id", studentId)
+      .eq("deleted", false)
+      .select("id")
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) throw new Error("Student status was not updated.");
+
+    showToast(next === "active" ? t("Student activated successfully") : t("Student deactivated successfully"));
+    await loadStudents();
+    await loadStats();
+  } catch (err) {
+    console.error("Student status update failed:", err);
+    alert(t("Failed to update student status. No other student or payment records were changed."));
+  }
+}
+window.toggleStudentStatus = toggleStudentStatus;
 
 // ===========================
 // STUDENT COURSES MODAL
@@ -5525,14 +5604,15 @@ function enableTableFiltering(tableId, config) {
 
     const active = (config.filters || []).map(f => ({
       key: f.dataKey,
-      value: document.getElementById(f.selectId)?.value || ""
+      value: document.getElementById(f.selectId)?.value || "",
+      match: f.match
     }));
 
     table.querySelectorAll("tbody tr").forEach(row => {
       if (row.querySelector("td.empty-row")) return; // leave "no data yet" row alone
 
       const matchesSearch = !query || row.textContent.toLowerCase().includes(query);
-      const matchesFilters = active.every(f => !f.value || (row.dataset[f.key] || "") === f.value);
+      const matchesFilters = active.every(f => !f.value || (f.match ? f.match(row, f.value) : (row.dataset[f.key] || "") === f.value));
       row.style.display = (matchesSearch && matchesFilters) ? "" : "none";
     });
   }
@@ -9181,7 +9261,7 @@ function openEmailCompose(o) {
 }
 
 function findStudentById(id) {
-  return (window.studentsRowCache || []).find(x => String(x.id) === String(id));
+  return (window.studentsAllRowCache || window.studentsRowCache || []).find(x => String(x.id) === String(id));
 }
 
 // <a href="mailto:..."> click handler: phones use the native mailto, desktops use Gmail web.
@@ -9232,7 +9312,7 @@ function getVisibleStudents() {
   document.querySelectorAll("#students-table tbody tr[data-row-key]").forEach(tr => {
     if (tr.style.display === "none") return;
     const s = findStudentById(tr.dataset.rowKey);
-    if (s) out.push(s);
+    if (s && !s.deleted) out.push(s);
   });
   return out;
 }

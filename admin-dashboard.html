@@ -108,8 +108,17 @@
     <div class="stat-card" data-tab="tab-students">
       <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
       <div class="stat-info">
+        <label class="stat-month student-stat-month">
+          <span data-translate="Students">Students</span>
+          <i class="fa-solid fa-chevron-down"></i>
+          <select id="studentStatsFilter" class="stat-month-select" aria-label="Show student records">
+            <option value="all" data-translate="All">All</option>
+            <option value="current" selected data-translate="Current">Current</option>
+            <option value="active" data-translate="Active">Active</option>
+            <option value="inactive" data-translate="Inactive">Inactive</option>
+          </select>
+        </label>
         <h3 id="totalStudents" data-no-translate="true">0</h3>
-        <p data-translate="Students">Students</p>
       </div>
     </div>
     <div class="stat-card stat-card-payments" data-tab="tab-payments">
