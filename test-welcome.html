@@ -493,27 +493,19 @@
        Same rule test-hall.js uses: a student_answers row with is_final = true.
        Paginated (1000-row Supabase cap; one row per question). Never blocks
        the page if the lookup fails. ── */
-    async function fetchAttemptedIds(assessmentIds) {
+        async function fetchAttemptedIds(assessmentIds) {
       const attempted = new Set();
       if (!assessmentIds.length) return attempted;
-
       try {
-        const PAGE = 1000;
-        let from = 0;
-        while (true) {
-          const { data, error } = await sb
-            .from("student_answers")
-            .select("assessment_id")
-            .eq("matric_number", matric)
-            .eq("is_final", true)
-            .in("assessment_id", assessmentIds)
-            .order("assessment_id", { ascending: true })
-            .range(from, from + PAGE - 1);
-          if (error) throw error;
-          (data || []).forEach(r => attempted.add(String(r.assessment_id)));
-          if (!data || data.length < PAGE) break;
-          from += PAGE;
-        }
+      const token = sessionStorage.getItem("studentSessionToken");
+      if (!token) throw new Error("Secure session missing. Please sign in again.");
+
+      const { data, error } = await sb.rpc(
+        "get_student_submitted_assessment_ids",
+        { p_token: token, p_assessment_ids: assessmentIds }
+      );
+      if (error) throw error;
+      (data || []).forEach(id => attempted.add(String(id)));
       } catch (e) {
         console.error("Error checking attempted assessments:", e);
       }
