@@ -18,41 +18,50 @@
     localStorage.removeItem("currentAssessmentId");
   }
 
-  function loadNoticeStyles() {
-    return new Promise((resolve) => {
-      const existing = document.getElementById("inactive-account-notice-styles");
+  function installNoticeStyles() {
+    if (document.getElementById("inactive-account-notice-styles")) return;
 
-      if (existing) {
-        if (existing.sheet) {
-          resolve();
-        } else {
-          existing.addEventListener("load", resolve, { once: true });
-          existing.addEventListener("error", resolve, { once: true });
-        }
-        return;
-      }
+    // Critical styles are applied immediately so the notice never waits for
+    // an external stylesheet before becoming visible.
+    const style = document.createElement("style");
+    style.id = "inactive-account-notice-styles";
+    style.textContent = `
+      .inactive-account-notice{position:fixed;top:var(--nav-height,64px);left:0;z-index:999;width:100%;min-height:48px;display:flex;align-items:center;overflow:hidden;color:#fff;background:linear-gradient(105deg,#8f1712 0%,#b42318 48%,#8f1712 100%);border-bottom:1px solid rgba(255,255,255,.2);box-shadow:0 4px 12px rgba(90,10,10,.22)}
+      .inactive-notice-viewport{width:100%;overflow:hidden;white-space:nowrap}
+      .inactive-notice-track{display:flex;align-items:center;width:max-content;animation:inactiveNoticeScroll 42s linear infinite;will-change:transform}
+      .inactive-notice-track[dir="rtl"]{animation-name:inactiveNoticeScrollRtl}
+      .inactive-notice-message{display:inline-flex;align-items:center;flex:0 0 auto;gap:8px;padding:0 34px;min-height:48px;font-size:.92rem;font-weight:650;white-space:nowrap;unicode-bidi:isolate}
+      .inactive-notice-contact{color:#fff;text-decoration:underline;text-underline-offset:3px;font-weight:800}
+      .inactive-notice-contact:hover,.inactive-notice-contact:focus-visible{color:#ffe4a8}
+      @keyframes inactiveNoticeScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+      @keyframes inactiveNoticeScrollRtl{from{transform:translateX(0)}to{transform:translateX(50%)}}
+      body.has-inactive-account-notice{padding-top:calc(var(--nav-height,64px) + 48px)}
+      @media(max-width:600px){.inactive-account-notice{min-height:56px}.inactive-notice-message{min-height:56px;padding:0 24px;font-size:.84rem}body.has-inactive-account-notice{padding-top:calc(var(--nav-height,64px) + 56px)}.inactive-notice-track{animation-duration:48s}}
+      @media(prefers-reduced-motion:reduce){.inactive-notice-track{animation:none;width:100%;justify-content:center;white-space:normal}.inactive-notice-message{white-space:normal;flex-wrap:wrap;justify-content:center;text-align:center;padding:8px 16px}.inactive-notice-message[aria-hidden="true"]{display:none}.inactive-notice-viewport{white-space:normal}}
+    `;
+    (document.head || document.documentElement).appendChild(style);
 
+    // Load the standalone stylesheet in parallel for the normal CSS source,
+    // without making the visible notice wait for its network request.
+    if (!document.querySelector('link[data-inactive-notice-css]')) {
       const link = document.createElement("link");
-      link.id = "inactive-account-notice-styles";
       link.rel = "stylesheet";
       link.href = "student-status.css";
-      link.onload = resolve;
-      link.onerror = () => {
-        console.error("Could not load inactive account notice styles.");
-        resolve();
-      };
+      link.dataset.inactiveNoticeCss = "true";
       document.head.appendChild(link);
-    });
+    }
   }
 
   async function showInactiveAccountNotice() {
     if (document.getElementById("inactiveAccountNotice")) return;
 
-    // Wait for the stylesheet before inserting the notice. This prevents
-    // unstyled English/Arabic text flashing above the page during loading.
-    await loadNoticeStyles();
-
     if (document.getElementById("inactiveAccountNotice")) return;
+    installNoticeStyles();
+
+    if (!document.body) {
+      document.addEventListener("DOMContentLoaded", showInactiveAccountNotice, { once: true });
+      return;
+    }
 
     const language = localStorage.getItem("lang") || "en";
     const isArabic = language === "ar";
@@ -133,8 +142,19 @@
         return;
       }
 
-      if (String(data.status || "").toLowerCase() === "inactive") {
+      const currentStatus = String(data.status || "").toLowerCase();
+      const cachedMatric = localStorage.getItem("inactiveNoticeMatric");
+      if (currentStatus === "inactive") {
+        localStorage.setItem("inactiveNoticeMatric", matric);
+        localStorage.setItem("inactiveNoticeStatus", "inactive");
         await showInactiveAccountNotice();
+      } else {
+        if (cachedMatric === matric) {
+          localStorage.removeItem("inactiveNoticeMatric");
+          localStorage.removeItem("inactiveNoticeStatus");
+        }
+        document.getElementById("inactiveAccountNotice")?.remove();
+        document.body?.classList.remove("has-inactive-account-notice");
       }
     } catch (e) {
       console.error("Student guard check failed:", e);
@@ -163,5 +183,18 @@
   }
 
   restoreSavedSession();
-  document.addEventListener("DOMContentLoaded", checkStudentStillActive);
+
+  // Reuse the last verified status immediately on subsequent portal pages,
+  // then refresh it from Supabase in the background.
+  if (
+    sessionStorage.getItem("role") === "student" &&
+    sessionStorage.getItem("matric") &&
+    localStorage.getItem("inactiveNoticeMatric") === sessionStorage.getItem("matric") &&
+    localStorage.getItem("inactiveNoticeStatus") === "inactive"
+  ) {
+    showInactiveAccountNotice();
+  }
+
+  installNoticeStyles();
+  checkStudentStillActive();
 })();
