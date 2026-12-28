@@ -116,33 +116,60 @@
     if (!window.supabase || !window.supabase.createClient) return;
 
     try {
+      const raw = localStorage.getItem("studentSession");
+      const saved = raw ? JSON.parse(raw) : null;
+      const token = sessionStorage.getItem("studentSessionToken") || saved?.sessionToken;
+
+      if (!token) {
+        clearStudentSession();
+        window.location.replace("login.html");
+        return;
+      }
+
       const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
         auth: { persistSession: false, autoRefreshToken: false }
       });
 
-      const { data, error } = await client
-        .from("students")
-        .select("deleted, status")
-        .eq("matric_number", matric)
-        .maybeSingle();
+      const { data: verified, error } = await client.rpc("verify_student_session", {
+        p_token: token
+      });
 
-      // Fail open on lookup problems so a network issue does not sign the student out.
       if (error) {
-        console.error("Student status check failed:", error);
+        // Do not discard a valid local session during a temporary network/API
+        // failure. Restricted academic actions must independently fail closed.
+        console.error("Student session verification failed:", error);
         return;
       }
 
-      if (!data || data.deleted === true) {
+      const data = verified && verified.length ? verified[0] : null;
+      if (!data || data.matric_number !== matric) {
         clearStudentSession();
         const msg = (typeof t === "function")
-          ? t("Your account is no longer active. Please contact the institute.")
-          : "Your account is no longer active. Please contact the institute.";
+          ? t("Your session has expired. Please log in again.")
+          : "Your session has expired. Please log in again.";
         alert(msg);
-        window.location.href = "login.html";
+        window.location.replace("login.html");
         return;
       }
 
-      const currentStatus = String(data.status || "").toLowerCase();
+      sessionStorage.setItem("studentSessionToken", token);
+      const currentStudent = {
+        matric_number: data.matric_number,
+        fullname: data.fullname,
+        email: data.email,
+        level: data.level_arabic,
+        batch: data.batch,
+        country: data.country,
+        plan_type: data.plan_type
+      };
+      sessionStorage.setItem("currentStudent", JSON.stringify(currentStudent));
+      if (saved) {
+        saved.currentStudent = JSON.stringify(currentStudent);
+        saved.expiresAt = new Date(data.session_expires_at).getTime();
+        localStorage.setItem("studentSession", JSON.stringify(saved));
+      }
+
+      const currentStatus = String(data.account_status || "").toLowerCase();
       const cachedMatric = localStorage.getItem("inactiveNoticeMatric");
       if (currentStatus === "inactive") {
         localStorage.setItem("inactiveNoticeMatric", matric);
@@ -169,9 +196,10 @@
       const saved = raw ? JSON.parse(raw) : null;
 
       if (saved && saved.role === "student" && saved.matric &&
-          saved.expiresAt && Date.now() < saved.expiresAt) {
+          saved.sessionToken && saved.expiresAt && Date.now() < saved.expiresAt) {
         sessionStorage.setItem("role", "student");
         sessionStorage.setItem("matric", saved.matric);
+        sessionStorage.setItem("studentSessionToken", saved.sessionToken);
         if (saved.currentStudent) sessionStorage.setItem("currentStudent", saved.currentStudent);
         return;
       }
