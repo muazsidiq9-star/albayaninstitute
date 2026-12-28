@@ -132,11 +132,16 @@ async function loadStats(matric, container) {
     // ===========================
     // Get Student Level
     // ===========================
-    const { data: student } = await sb
-      .from("students")
-      .select("level_arabic, batch, currency_due, status")
-      .eq("matric_number", matric)
-      .single();
+    const token = sessionStorage.getItem("studentSessionToken");
+    if (!token) throw new Error("Secure student session is missing. Please sign in again.");
+
+    const { data: academicData, error: academicError } = await sb.rpc(
+      "get_student_academic_data",
+      { p_token: token }
+    );
+    if (academicError) throw academicError;
+    if (!academicData?.student) throw new Error("Your active student session could not be verified.");
+    const student = academicData.student;
 
     const level = student?.level_arabic || t("Not assigned");
     const batch = student?.batch || t("Not assigned");
@@ -158,13 +163,7 @@ async function loadStats(matric, container) {
     // ===========================
     // Fetch THIS MONTH Payments
     // ===========================
-    const { data: monthlyPayments } = await sb
-      .from("payments")
-      .select("amount, currency")
-      .eq("matric_number", matric)
-      .eq("status", "paid")
-      .eq("deleted", false)
-      .eq("month", currentMonthKey);
+    const monthlyPayments = academicData.monthly_payments || [];
 
     // ===========================
     // Monthly Total (grouped by currency — correct even if mixed)
@@ -191,12 +190,9 @@ async function loadStats(matric, container) {
     // so it must be matched together with level_arabic, or this silently
     // sums the same-named semester across two different levels.
     // ===========================
-    const { data: grades } = await sb
-      .from("grades")
-      .select("total_score, semester, level_arabic, created_at")
-      .eq("matric_number", matric)
-      .eq("released", true)
-      .order("created_at", { ascending: false });
+    const grades = [...(academicData.grades || [])].sort(
+      (a, b) => new Date(b.created_at) - new Date(a.created_at)
+    );
 
     let currentSemester = null;
     let semesterTotal = "--";
