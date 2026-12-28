@@ -1948,7 +1948,15 @@ document.body.style.overflow =
     logoutBtn.addEventListener("click", async () => {
       closeMenu();
       if (!confirm("Log out of your student account?")) return;
-      const token = sessionStorage.getItem("studentSessionToken");
+      let token = sessionStorage.getItem("studentSessionToken");
+      if (!token) {
+        try {
+          const savedSession = JSON.parse(localStorage.getItem("studentSession") || "null");
+          token = savedSession?.sessionToken || null;
+        } catch (e) {
+          token = null;
+        }
+      }
       if (token && window.supabase?.createClient) {
         try {
           const client = window.supabase.createClient(
