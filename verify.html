@@ -273,11 +273,10 @@
     }
 
     async function verifyDocument(matric) {
-      const { data, error } = await sb
-        .from("students")
-        .select("fullname, matric_number, level_arabic, batch, country")
-        .eq("matric_number", matric)
-        .single();
+      const { data, error } = await sb.rpc(
+        "verify_admission_record",
+        { p_matric: matric }
+      );
 
       if (error || !data) {
         showInvalid("DOCUMENT NOT FOUND");
