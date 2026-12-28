@@ -76,115 +76,11 @@ function formatGroupedTotals(rows, amountKey) {
   return parts.length ? parts.join(" + ") : null;
 }
 
-// ================= OUTSTANDING PAYMENT MODAL =================
-async function showFeeDeniedModal() {
-  const modal = document.getElementById("feeDeniedModal");
-  if (!modal) return;
-
-  const messageEl  = document.getElementById("feeDeniedMessage");
-  const whatsappBtn = document.getElementById("feeDeniedWhatsapp");
-  const payBtn     = document.getElementById("feeDeniedPayBtn");
-  const closeBtn   = document.getElementById("closeFeeDeniedModal");
-
-  if (closeBtn) {
-    closeBtn.onclick = () => { modal.style.display = "none"; };
-  }
-
-  // Pull the real outstanding fee details so the modal shows an actual
-  // amount and month(s) instead of just a generic denial message
-  const { data: outstanding } = await supabaseClient
-    .from("student_fee_status")
-    .select("month, amount_due, currency")
-    .eq("matric_number", matricNumber)
-    .eq("status", "unpaid");
-
-  const months = [...new Set((outstanding || []).map(o => o.month))].join(", ");
-  const totalDisplay = formatGroupedTotals(outstanding, "amount_due");
-
-  if (messageEl) {
-    messageEl.innerHTML = totalDisplay
-      ? tmpl("outstanding_message", {
-          amount: `<span class="amount-red">${totalDisplay}</span>`,
-          months: `<b>${months || "a previous month"}</b>`
-        })
-      : t("You have an outstanding payment. Please contact the admin or complete your payment to access this exam.");
-  }
-
-  if (whatsappBtn) {
-    const waMessage = encodeURIComponent(
-      `Hello Sir/Madam, I'm trying to access an exam but it says I have an outstanding payment${months ? ` for ${months}` : ""}. Please can you assist me?`
-    );
-    whatsappBtn.href = `https://wa.me/2348125219561?text=${waMessage}`;
-  }
-
-  if (payBtn) {
-    payBtn.onclick = () => { window.location.href = "payment.html"; };
-  }
-
-  // Only pop the modal once the page has fully finished loading, per request —
-  // not immediately alongside the "Access Denied" header text
-  const reveal = () => { modal.style.display = "flex"; };
-  if (document.readyState === "complete") {
-    reveal();
-  } else {
-    window.addEventListener("load", reveal, { once: true });
-  }
-}
-
-// ================= CHECK FEES =================
-async function checkFees() {
-    const monthNames = [
-      "January","February","March","April","May","June",
-      "July","August","September","October","November","December"
-    ];
-
-    // Months are stored with the year, e.g. "October 2026"
-    const nowDate = new Date();
-    const currentMonthKey = `${monthNames[nowDate.getMonth()]} ${nowDate.getFullYear()}`;
-
-    const { data, error } = await supabaseClient
-      .from("payments")
-      .select("id")
-      .eq("matric_number", matricNumber)
-      .eq("month", currentMonthKey)
-      .eq("status", "paid")
-      .eq("deleted", false)
-      .limit(1);
-
-    if (!data || data.length === 0) {
-    examTitle.textContent = "Access Denied";
-    examMessage.textContent = "Payment required to access this exam";
-
-    prevBtn.disabled = true;
-    nextBtn.disabled = true;
-    reviewBtn.disabled = true;
-    finalSubmitBtn.disabled = true;
-
-    showFeeDeniedModal();
-
-    return false;
-}
-
-    return true;
-}    
-
 // true  = assessment batch must equal the student's batch (blank = open to all)
 // false = only level is enforced. Keep in sync with test-welcome.html and
 // student-exam-timetable.js.
 const STRICT_BATCH = true;
 const normLB = v => String(v ?? "").trim().toLowerCase();
-
-// The student's CURRENT level + batch (live from the students table, never
-// the registration snapshot, so a promotion takes effect immediately).
-async function fetchCurrentLevelBatch() {
-    const { data, error } = await supabaseClient
-        .from('students')
-        .select('level_arabic, batch')
-        .eq('matric_number', matricNumber)
-        .maybeSingle();
-    if (error) throw error;
-    return { level: normLB(data && data.level_arabic), batch: normLB(data && data.batch) };
-}
 
 function assessmentMatchesLevelBatch(exam, lb) {
     if (lb.level) {
