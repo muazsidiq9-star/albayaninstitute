@@ -231,35 +231,21 @@ async function loadTimetable(matric) {
 async function fetchAttemptedIds(matric, assessmentIds) {
   const attempted = new Set();
   if (!assessmentIds.length) return attempted;
-
   try {
-    const PAGE = 1000;
-    let from = 0;
+    const token = sessionStorage.getItem("studentSessionToken");
+    if (!token) throw new Error("Secure session missing. Please sign in again.");
 
-    while (true) {
-      const { data, error } = await db
-        .from("student_answers")
-        .select("assessment_id")
-        .eq("matric_number", matric)
-        .eq("is_final", true)
-        .in("assessment_id", assessmentIds)
-        .order("assessment_id", { ascending: true })
-        .range(from, from + PAGE - 1);
-
-      if (error) throw error;
-
-      (data || []).forEach(r => attempted.add(String(r.assessment_id)));
-
-      if (!data || data.length < PAGE) break;
-      from += PAGE;
-    }
+    const { data, error } = await db.rpc(
+      "get_student_submitted_assessment_ids",
+      { p_token: token, p_assessment_ids: assessmentIds }
+    );
+    if (error) throw error;
+    (data || []).forEach(id => attempted.add(String(id)));
   } catch (e) {
     console.error("Error checking attempted assessments:", e);
   }
-
   return attempted;
 }
-
 
 // ============================================
 // STATUS LOGIC
