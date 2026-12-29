@@ -114,17 +114,7 @@ begin
       return null;
     end if;
 
-    select exists (
-      select 1 from public.payments p
-      where p.matric_number = v_matric
-        and p.month = to_char(now() at time zone 'Africa/Lagos', 'FMMonth YYYY')
-        and lower(btrim(coalesce(p.status, ''))) = 'paid'
-        and coalesce(p.deleted, false) = false
-    ) into v_paid;
 
-    if not v_paid then
-      return null;
-    end if;
   end if;
 
   return v_matric;
