@@ -25,11 +25,35 @@ const userType =
   new URLSearchParams(window.location.search)
     .get("type");
 
+if (userType !== "auth") {
+  const instructions = document.querySelector(".login-card-header p");
+  if (instructions) {
+    instructions.textContent = t(
+      "For student accounts, please contact the administration to have your password reset."
+    );
+
+    const contactLink = document.createElement("a");
+    contactLink.href = "https://wa.me/2347054711066";
+    contactLink.target = "_blank";
+    contactLink.rel = "noopener noreferrer";
+    contactLink.textContent = t("Contact administration on WhatsApp");
+    contactLink.style.display = "inline-block";
+    contactLink.style.marginTop = "12px";
+    instructions.appendChild(document.createElement("br"));
+    instructions.appendChild(contactLink);
+  }
+
+  form?.querySelector(".form-group")?.remove();
+  form?.querySelector(".submit-btn")?.remove();
+}
+
 if (form) {
 
   form.addEventListener("submit", async (e) => {
 
     e.preventDefault();
+
+    if (userType !== "auth") return;
 
     const email = emailInput.value.trim();
 
@@ -62,12 +86,6 @@ if (form) {
         return;
       }
 
-      // Student password recovery is handled by an authorised administrator.
-      // The former email-only reset RPC has been disabled because an email
-      // address alone is not sufficient proof of account ownership.
-      showError(
-        t("Please contact the administration on WhatsApp at +2347054711066 to reset your password.")
-      );
       return;
 
     } catch (err) {
