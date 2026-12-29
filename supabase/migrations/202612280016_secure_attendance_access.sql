@@ -26,7 +26,7 @@ begin
   where p.id = (select auth.uid())
   limit 1;
 
-  if v_role in ('mudeer', 'assistant_mudeer', 'h_o_d', 'registrar') then
+  if public.is_admin() or v_role in ('h_o_d', 'registrar') then
     return true;
   end if;
 
@@ -81,7 +81,7 @@ create policy attendance_sessions_staff_select
 on public.attendance_sessions
 for select to authenticated
 using (
-  public.get_my_role() in ('mudeer', 'assistant_mudeer', 'h_o_d', 'registrar')
+  (public.is_admin() or public.get_my_role() in ('h_o_d', 'registrar'))
   or (
     public.get_my_role() in ('teacher', 'admissions_officer')
     and created_by = (select auth.uid())
@@ -100,14 +100,14 @@ create policy attendance_sessions_staff_update
 on public.attendance_sessions
 for update to authenticated
 using (
-  public.get_my_role() in ('mudeer', 'assistant_mudeer', 'h_o_d')
+  (public.is_admin() or public.get_my_role() = 'h_o_d')
   or (
     public.get_my_role() = 'teacher'
     and created_by = (select auth.uid())
   )
 )
 with check (
-  public.get_my_role() in ('mudeer', 'assistant_mudeer', 'h_o_d')
+  (public.is_admin() or public.get_my_role() = 'h_o_d')
   or (
     public.get_my_role() = 'teacher'
     and created_by = (select auth.uid())
@@ -118,7 +118,7 @@ create policy attendance_sessions_staff_delete
 on public.attendance_sessions
 for delete to authenticated
 using (
-  public.get_my_role() in ('mudeer', 'assistant_mudeer', 'h_o_d')
+  (public.is_admin() or public.get_my_role() = 'h_o_d')
   or (
     public.get_my_role() = 'teacher'
     and created_by = (select auth.uid())
