@@ -20,3 +20,9 @@ entrypoint = "./functions/delete-staff/index.ts"
 # Specifies static files to be bundled with the function. Supports glob patterns.
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/delete-staff/*.html" ]
+
+[functions.student-password-recovery]
+enabled = true
+verify_jwt = false
+import_map = "./functions/student-password-recovery/deno.json"
+entrypoint = "./functions/student-password-recovery/index.ts"

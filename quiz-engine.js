@@ -842,17 +842,19 @@ const newDailyDate =
     let levelToSave = existing?.level_arabic || null;
 
     if (!batchToSave || !levelToSave) {
-      const { data: ownStudentRow, error: ownStudentError } = await sb
-        .from("students")
-        .select("batch, level_arabic")
-        .eq("matric_number", state.matric)
-        .maybeSingle();
+      const sessionToken = sessionStorage.getItem("studentSessionToken");
+      if (!sessionToken) throw new Error("Secure student session is missing.");
+
+      const { data: accessData, error: ownStudentError } = await sb.rpc(
+        "get_student_course_access_data",
+        { p_token: sessionToken }
+      );
 
       if (ownStudentError) {
-        console.error("[SUPABASE] Failed to read own batch/level:", ownStudentError);
-      } else if (ownStudentRow) {
-        batchToSave = ownStudentRow.batch || batchToSave;
-        levelToSave = ownStudentRow.level_arabic || levelToSave;
+        console.error("[SUPABASE] Failed to verify student batch/level:", ownStudentError);
+      } else if (accessData?.student && accessData.student.matric_number === state.matric) {
+        batchToSave = accessData.student.batch || batchToSave;
+        levelToSave = accessData.student.level_arabic || levelToSave;
       }
     }
 
@@ -1000,169 +1002,25 @@ const newDailyDate =
 
 async function fetchSupabaseLeaderboard(filterBatch = false) {
   const sb = getSupabase();
+  const studentToken = sessionStorage.getItem("studentSessionToken");
 
-  if (!sb || !state.quizId) return null;
+  if (!sb || !isStudentLoggedIn || !studentToken || !state.quizId) return null;
 
   try {
-    /*
-     * Load attempts for the current quiz.
-     * The leaderboard is therefore course-specific.
-     */
-    const { data: scores, error: scoresError } = await sb
-  .from("quiz_scores")
-  .select(`
-    matric_number,
-    xp_gained,
-    total_questions,
-    score,
-    best_streak,
-    difficulty_id
-  `)
-  .eq("quiz_id", state.quizId)
-  .neq("difficulty_id", "daily")
-  .neq("difficulty_id", "endless");
-
-    if (scoresError) throw scoresError;
-
-    if (!scores || !scores.length) return [];
-
-    /*
-     * Group all attempts by student.
-     */
-    const students = {};
-
-    scores.forEach((row) => {
-      const matric = row.matric_number;
-
-      if (!matric) return;
-
-      if (!students[matric]) {
-        students[matric] = {
-          matric,
-          xp: 0,
-          quizzes: 0,
-          correct: 0,
-          questions: 0,
-          streak: 0
-        };
-      }
-
-      const student = students[matric];
-
-/*
- * This leaderboard contains NORMAL quiz attempts only.
- *
- * Daily Challenge and Endless Mode have already
- * been excluded from the database query above.
- */
-
-student.xp += row.xp_gained || 0;
-
-student.quizzes++;
-
-student.correct += row.score || 0;
-
-student.questions += row.total_questions || 0;
-
-student.streak = Math.max(
-  student.streak,
-  row.best_streak || 0
-);
+    const { data, error } = await sb.rpc("get_student_quiz_leaderboard", {
+      p_student_token: studentToken,
+      p_quiz_id: state.quizId,
+      p_filter_batch: filterBatch
     });
 
-    /*
-     * Load names + class info from quiz_players.
-     * quiz_scores contains the performance history, while quiz_players
-     * contains the student's display name AND (denormalized) their
-     * batch + level_arabic — so "My Class" filtering never has to
-     * touch other students' rows in `students` at all.
-     */
-    const matricNumbers = Object.keys(students);
+    if (error) throw error;
 
-    const { data: players, error: playersError } = await sb
-      .from("quiz_players")
-      .select("matric_number, full_name, batch, level_arabic")
-      .in("matric_number", [...new Set([...matricNumbers, state.matric])]);
-
-    if (playersError) throw playersError;
-
-    const names = {};
-    const classInfo = {};
-
-    (players || []).forEach((player) => {
-      names[player.matric_number] =
-        player.full_name || player.matric_number;
-      classInfo[player.matric_number] = {
-        batch: player.batch || null,
-        level: player.level_arabic || null,
-      };
-    });
-
-    /*
-     * Optional "My Class" filter = same batch AND same level
-     * (e.g. "March · Beginner" vs "March · Advanced" — one batch can
-     * run several levels at once, so batch alone isn't a real class).
-     * If we don't yet know the current student's own batch/level
-     * (their quiz_players row hasn't self-healed those columns yet —
-     * see syncScoreToSupabase), we quietly fall back to showing everyone.
-     */
-    let studentsToShow = Object.values(students);
-
-    if (filterBatch) {
-      const myClass = classInfo[state.matric];
-
-      if (myClass && myClass.batch && myClass.level) {
-        studentsToShow = studentsToShow.filter((s) => {
-          const c = classInfo[s.matric];
-          return c && c.batch === myClass.batch && c.level === myClass.level;
-        });
-      }
-    }
-
-    /*
-     * Convert grouped students into leaderboard entries.
-     */
-    const entries = studentsToShow
-      .map((student) => ({
-        ...student,
-
-        name:
-          names[student.matric] ||
-          student.matric,
-
-        level:
-          getLevel(student.xp).level,
-
-        avatar:
-          AVATARS[
-            (student.matric?.length || 0) %
-            AVATARS.length
-          ]
-      }))
-      .sort((a, b) => b.xp - a.xp)
-      .slice(0, 20);
-
-    /*
-     * Add ranking and "You" marker after sorting.
-     */
-    return entries.map((student, index) => ({
-      rank: index + 1,
-      name: student.name,
-      matric: student.matric,
-      xp: student.xp,
-      level: student.level,
-      quizzes: student.quizzes,
-      streak: student.streak,
-      avatar: student.avatar,
-      isYou: student.matric === state.matric
+    return (Array.isArray(data) ? data : []).map((entry) => ({
+      ...entry,
+      avatar: AVATARS[Number(entry.avatar_index) % AVATARS.length]
     }));
-
   } catch (err) {
-    console.error(
-      "[LB] Current quiz leaderboard fetch failed:",
-      err
-    );
-
+    console.error("[LB] Current quiz leaderboard fetch failed:", err);
     return null;
   }
 }
@@ -1800,11 +1658,9 @@ setStars(stars);
       try {
         const sb = getSupabase();
         if (sb) {
-          const { data: challenge, error } = await sb
-            .from("quiz_challenges")
-            .select("*")
-            .eq("id", params.get("challenge"))
-            .maybeSingle();
+          const { data: challenge, error } = await sb.rpc("get_quiz_challenge", {
+            p_id: params.get("challenge")
+          });
           if (!error && challenge && challenge.status === "pending") {
             state.pendingChallenge = challenge;
           }
@@ -3867,17 +3723,16 @@ document.getElementById("quiz-xp-gain").textContent = starPointMessage;
     const sb = getSupabase();
     if (sb) {
       try {
-        const { error } = await sb.from("quiz_challenges")
-          .update({
-            opponent_matric: state.matric || null,
-            opponent_name: state.player,
-            opponent_score: state.score,
-            opponent_total: total,
-            status: "completed",
-            completed_at: new Date().toISOString(),
-          })
-          .eq("id", challenge.id);
-        if (error) console.error("[CHALLENGE] Failed to record result:", error);
+        const { data: completed, error } = await sb.rpc("complete_quiz_challenge", {
+          p_id: challenge.id,
+          p_opponent_name: state.player,
+          p_opponent_score: state.score,
+          p_opponent_total: total,
+          p_student_token: sessionStorage.getItem("studentSessionToken") || null
+        });
+        if (error || completed !== true) {
+          console.error("[CHALLENGE] Failed to record result:", error || "Challenge was already completed.");
+        }
       } catch (err) {
         console.error("[CHALLENGE] Unexpected error recording result:", err);
       }
@@ -5132,20 +4987,19 @@ updateStarPointsUI();
 
     if (sb) {
       try {
-        const { data, error } = await sb.from("quiz_challenges")
-          .insert({
-            quiz_id: state.quizId,
-            difficulty_id: diff.id,
-            stage_id: stage.id,
-            challenger_matric: state.matric || null,
-            challenger_name: state.player,
-            challenger_score: state.score,
-            challenger_total: state.questions.length,
-          })
-          .select("id")
-          .single();
+        const { data, error } = await sb.rpc("create_quiz_challenge", {
+          p_quiz_id: state.quizId,
+          p_difficulty_id: diff.id,
+          p_stage_id: stage.id,
+          p_challenger_name: state.player,
+          p_challenger_score: state.score,
+          p_challenger_total: state.questions.length,
+          p_student_token: isStudentLoggedIn
+            ? sessionStorage.getItem("studentSessionToken")
+            : null
+        });
         if (error) console.error("[CHALLENGE] Failed to create:", error);
-        else if (data) challengeId = data.id;
+        else if (data) challengeId = data;
       } catch (err) {
         console.error("[CHALLENGE] Unexpected error creating challenge:", err);
       }

@@ -75,17 +75,21 @@ async function initRegisterCourses() {
     }
 
     /* ── 1. Who is this student? ── */
-    const { data: studentProfile, error: profileError } = await sb
-      .from("students")
-      .select("level_arabic, batch")
-      .eq("matric_number", matric)
-      .single();
+    const sessionToken = sessionStorage.getItem("studentSessionToken");
+    if (!sessionToken) throw new Error("Secure student session is missing. Please sign in again.");
 
-    if (profileError || !studentProfile) {
-      console.error("❌ Profile error:", profileError);
-      container.innerHTML = `<p>Unable to load your profile.</p>`;
+    const { data: accessData, error: accessError } = await sb.rpc(
+      "get_student_course_access_data",
+      { p_token: sessionToken }
+    );
+
+    if (accessError || !accessData?.student) {
+      console.error("❌ Secure profile error:", accessError);
+      container.innerHTML = `<p>Unable to verify your active student account.</p>`;
       return;
     }
+
+    const studentProfile = accessData.student;
 
     const studentLevel = studentProfile.level_arabic;
     const studentBatch = studentProfile.batch || "";
@@ -138,14 +142,7 @@ async function initRegisterCourses() {
        These bypass level/batch entirely — an admin has to grant them
        individually, so there's no risk of exposing a course to a whole
        cohort by accident. */
-    const { data: overrides, error: overrideError } = await sb
-      .from("course_access_overrides")
-      .select("course_id")
-      .eq("matric_number", matric);
-
-    if (overrideError) console.error("❌ Override fetch error:", overrideError);
-
-    const overrideIds = (overrides || []).map(o => o.course_id);
+    const overrideIds = accessData.course_override_ids || [];
     let overrideCourses = [];
 
     if (overrideIds.length) {
@@ -222,14 +219,7 @@ async function initRegisterCourses() {
     }
 
     /* ── 5. What is already registered? ── */
-    const { data: registered, error: regError } = await sb
-      .from("course_registrations")
-      .select("course_id")
-      .eq("matric_number", matric);
-
-    if (regError) console.error("❌ Reg fetch error:", regError);
-
-    const registeredIds = (registered || []).map(r => String(r.course_id));
+    const registeredIds = (accessData.registered_course_ids || []).map(String);
     console.log("✅ Already registered:", registeredIds);
 
     /* ── 6. Render ── */
@@ -284,16 +274,14 @@ async function initRegisterCourses() {
 
         try {
           console.log("➕ Inserting:", { matric, courseId, level: studentLevel, batch: studentBatch, sectionId });
-          const { data, error } = await sb
-            .from("course_registrations")
-            .insert([{
-              matric_number: matric,
-              course_id: courseId,
-              level: studentLevel || null,
-              batch: studentBatch || null,
-              section_id: sectionId || null // which teacher/batch section this registration belongs to
-            }])
-            .select();
+          const { data, error } = await sb.rpc(
+            "register_student_course",
+            {
+              p_token: sessionToken,
+              p_course_id: courseId,
+              p_section_id: sectionId
+            }
+          );
 
           if (error) {
             console.error("❌ Insert error:", error);

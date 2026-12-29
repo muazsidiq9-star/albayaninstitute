@@ -179,17 +179,19 @@
 
       if (matric) {
         try {
-          const { data: student, error } = await db
-            .from("students")
-            .select("level_arabic, batch")
-            .eq("matric_number", matric)
-            .single();
+          const token = sessionStorage.getItem("studentSessionToken");
+          if (token) {
+            const { data: accessData, error } = await db.rpc(
+              "get_student_course_access_data",
+              { p_token: token }
+            );
 
-          if (!error && student) {
-            viewerLevel = student.level_arabic || "";
-            viewerBatch = student.batch || "";
-            viewerIsKnownStudent = true;
-            return;
+            if (!error && accessData?.student) {
+              viewerLevel = accessData.student.level_arabic || "";
+              viewerBatch = accessData.student.batch || "";
+              viewerIsKnownStudent = true;
+              return;
+            }
           }
         } catch (e) {
           console.error("Could not fetch student level/batch:", e);

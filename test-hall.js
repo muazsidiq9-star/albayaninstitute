@@ -35,6 +35,7 @@ const timeWarning = document.getElementById('timeWarning');
 
 // ================= STATE =================
 let assessmentId = null;
+let attemptState = null;
 let questions = [];
 let currentIndex = 0;
 let studentAnswers = {};
@@ -75,115 +76,11 @@ function formatGroupedTotals(rows, amountKey) {
   return parts.length ? parts.join(" + ") : null;
 }
 
-// ================= OUTSTANDING PAYMENT MODAL =================
-async function showFeeDeniedModal() {
-  const modal = document.getElementById("feeDeniedModal");
-  if (!modal) return;
-
-  const messageEl  = document.getElementById("feeDeniedMessage");
-  const whatsappBtn = document.getElementById("feeDeniedWhatsapp");
-  const payBtn     = document.getElementById("feeDeniedPayBtn");
-  const closeBtn   = document.getElementById("closeFeeDeniedModal");
-
-  if (closeBtn) {
-    closeBtn.onclick = () => { modal.style.display = "none"; };
-  }
-
-  // Pull the real outstanding fee details so the modal shows an actual
-  // amount and month(s) instead of just a generic denial message
-  const { data: outstanding } = await supabaseClient
-    .from("student_fee_status")
-    .select("month, amount_due, currency")
-    .eq("matric_number", matricNumber)
-    .eq("status", "unpaid");
-
-  const months = [...new Set((outstanding || []).map(o => o.month))].join(", ");
-  const totalDisplay = formatGroupedTotals(outstanding, "amount_due");
-
-  if (messageEl) {
-    messageEl.innerHTML = totalDisplay
-      ? tmpl("outstanding_message", {
-          amount: `<span class="amount-red">${totalDisplay}</span>`,
-          months: `<b>${months || "a previous month"}</b>`
-        })
-      : t("You have an outstanding payment. Please contact the admin or complete your payment to access this exam.");
-  }
-
-  if (whatsappBtn) {
-    const waMessage = encodeURIComponent(
-      `Hello Sir/Madam, I'm trying to access an exam but it says I have an outstanding payment${months ? ` for ${months}` : ""}. Please can you assist me?`
-    );
-    whatsappBtn.href = `https://wa.me/2348125219561?text=${waMessage}`;
-  }
-
-  if (payBtn) {
-    payBtn.onclick = () => { window.location.href = "payment.html"; };
-  }
-
-  // Only pop the modal once the page has fully finished loading, per request —
-  // not immediately alongside the "Access Denied" header text
-  const reveal = () => { modal.style.display = "flex"; };
-  if (document.readyState === "complete") {
-    reveal();
-  } else {
-    window.addEventListener("load", reveal, { once: true });
-  }
-}
-
-// ================= CHECK FEES =================
-async function checkFees() {
-    const monthNames = [
-      "January","February","March","April","May","June",
-      "July","August","September","October","November","December"
-    ];
-
-    // Months are stored with the year, e.g. "October 2026"
-    const nowDate = new Date();
-    const currentMonthKey = `${monthNames[nowDate.getMonth()]} ${nowDate.getFullYear()}`;
-
-    const { data, error } = await supabaseClient
-      .from("payments")
-      .select("id")
-      .eq("matric_number", matricNumber)
-      .eq("month", currentMonthKey)
-      .eq("status", "paid")
-      .eq("deleted", false)
-      .limit(1);
-
-    if (!data || data.length === 0) {
-    examTitle.textContent = "Access Denied";
-    examMessage.textContent = "Payment required to access this exam";
-
-    prevBtn.disabled = true;
-    nextBtn.disabled = true;
-    reviewBtn.disabled = true;
-    finalSubmitBtn.disabled = true;
-
-    showFeeDeniedModal();
-
-    return false;
-}
-
-    return true;
-}    
-
 // true  = assessment batch must equal the student's batch (blank = open to all)
 // false = only level is enforced. Keep in sync with test-welcome.html and
 // student-exam-timetable.js.
 const STRICT_BATCH = true;
 const normLB = v => String(v ?? "").trim().toLowerCase();
-
-// The student's CURRENT level + batch (live from the students table, never
-// the registration snapshot, so a promotion takes effect immediately).
-async function fetchCurrentLevelBatch() {
-    const { data, error } = await supabaseClient
-        .from('students')
-        .select('level_arabic, batch')
-        .eq('matric_number', matricNumber)
-        .maybeSingle();
-    if (error) throw error;
-    return { level: normLB(data && data.level_arabic), batch: normLB(data && data.batch) };
-}
 
 function assessmentMatchesLevelBatch(exam, lb) {
     if (lb.level) {
@@ -198,295 +95,131 @@ function assessmentMatchesLevelBatch(exam, lb) {
 }
 
 async function loadActiveAssessment() {
-    // test-welcome.html already resolved the correct assessment for this
-    // student's registered course and stored its id. Trust that instead of
-    // re-deriving "the" active assessment from level_arabic alone, which
-    // could pick an assessment belonging to a different course at the same level.
     const examId = sessionStorage.getItem("examId");
-
-    // Fetch the assessment (if any) and both override tables up front —
-    // before the fee check — so a carryover/grant-access student can be
-    // recognized and exempted from the current-month payment gate. Both
-    // override tables are only ever written to from admin-dashboard's
-    // Carryover / Per-Assessment Access tabs, so this exemption can never
-    // be triggered by the student themselves.
-    let assessment = null;
-    let assessmentRestriction = null;
-    let hasOverride = false;
-
-    if (examId) {
-        const { data: fetchedAssessment } = await supabaseClient
-            .from('assessments')
-            .select('*')
-            .eq('id', examId)
-            .eq('is_active', true)
-            .eq('status', 'active')
-            .single();
-        assessment = fetchedAssessment || null;
-
-        const { data: restriction } = await supabaseClient
-            .from('assessment_access_overrides')
-            .select('matric_number')
-            .eq('assessment_id', examId);
-        assessmentRestriction = restriction;
-
-        if (assessment && assessment.course_id) {
-            const { data: override } = await supabaseClient
-                .from('course_access_overrides')
-                .select('id')
-                .eq('matric_number', matricNumber)
-                .eq('course_id', assessment.course_id)
-                .limit(1);
-
-            hasOverride = !!(override && override.length > 0);
-        }
-    }
-
-    const isListedForThisAssessment = !!(
-        assessmentRestriction &&
-        assessmentRestriction.length > 0 &&
-        assessmentRestriction.some(r => r.matric_number === matricNumber)
-    );
-
-    // Fee exemption: either explicitly listed for this specific assessment,
-    // or holding a carryover/course-access override for its course. Anyone
-    // else still has to clear the normal current-month payment check.
-    const feeExempt = isListedForThisAssessment || hasOverride;
-
-    if (!feeExempt) {
-        const hasPaid = await checkFees();
-        if (!hasPaid) return;
-    }
-
     if (!examId) {
         examTitle.textContent = "No assessment selected";
         examMessage.textContent = "Please start your test/exam from the welcome page";
         return;
     }
 
-    console.log(currentStudent);
-
-    if (!assessment) {
-        examTitle.textContent = "No active assessment";
-        examMessage.textContent = "Please check back later";
+    const sessionToken = sessionStorage.getItem("studentSessionToken");
+    if (!sessionToken) {
+        examTitle.textContent = "Session expired";
+        examMessage.textContent = "Please sign in again to continue.";
+        window.location.replace("login.html");
         return;
     }
 
-    // Per-assessment restriction: governed by assessments.access_mode, not
-    // by whether any override rows exist (a row can now also mean "grant
-    // an exception," see below) —
-    //   "restricted": ONLY the matric numbers in assessment_access_overrides
-    //   may access it, full stop, regardless of registration, level, batch,
-    //   or the course-level bypass below. Use this for resits/makeups:
-    //   create a separate assessment row with its own time window, then
-    //   list only the specific student(s) here.
-    //   "open" (default): normal registration/level/batch checks below
-    //   apply to everyone as usual. A student listed in
-    //   assessment_access_overrides is NOT exempted from those — they
-    //   already got their exemption from the fee gate above (feeExempt).
-    //   This is the payment-exception case: assessment stays open to the
-    //   whole class, a specific student with a cleared payment issue just
-    //   isn't blocked by the payment check.
-    if (assessment.access_mode === 'restricted') {
-        if (!isListedForThisAssessment) {
-            examTitle.textContent = "Not Available";
-            examMessage.textContent = "This assessment is not available for you";
-            return;
-        }
-        // Listed student: skip straight past registration/level/batch/course
-        // bypass checks below — being on this list is sufficient on its own.
-    } else {
+    const { data: assessment, error: assessmentError } = await supabaseClient
+        .from("assessments")
+        .select("id, title, description, duration_minutes")
+        .eq("id", examId)
+        .eq("is_active", true)
+        .eq("status", "active")
+        .eq("deleted", false)
+        .maybeSingle();
 
-    // Carryover / individual access override: if this student has been
-    // explicitly granted access to this assessment's course (via the admin
-    // "Course Registration Bypass" tab, course_access_overrides table), let
-    // them in regardless of registration, level, or batch. Everyone else
-    // still goes through the normal registration + level/batch gate below.
-    // (hasOverride was already computed above, alongside the fee check.)
-
-    // Safety net (the welcome page already flags unregistered courses with a
-    // "register first" modal, but examId in sessionStorage can be stale or
-    // tampered with, so enforce here too):
-    //   1. the student's CURRENT level + batch must match the assessment;
-    //   2. the student must be registered for the assessment's course.
-    // Carryover (hasOverride) skips both.
-    if (assessment.course_id && !hasOverride) {
-        let lb;
-        try {
-            lb = await fetchCurrentLevelBatch();
-        } catch (e) {
-            console.error('Level/batch lookup failed:', e);
-            examTitle.textContent = "Unable to verify";
-            examMessage.textContent = "Could not verify your level/batch. Please try again";
-            return;
-        }
-
-        if (!assessmentMatchesLevelBatch(assessment, lb)) {
-            examTitle.textContent = "Not Available";
-            examMessage.textContent = "This exam is not available for your level/batch";
-            return;
-        }
-
-        const { data: reg, error: regErr } = await supabaseClient
-            .from('course_registrations')
-            .select('id')
-            .eq('matric_number', matricNumber)
-            .eq('course_id', assessment.course_id)
-            .limit(1);
-
-        if (regErr || !reg || reg.length === 0) {
-            examTitle.textContent = "Not Registered";
-            examMessage.textContent = "You are not registered for this course";
-            return;
-        }
+    if (assessmentError || !assessment) {
+        examTitle.textContent = "No active assessment";
+        examMessage.textContent = "Please check back later.";
+        return;
     }
 
-    } // end normal (non-restricted) access path
+    const { data: attempt, error: attemptError } = await supabaseClient.rpc(
+        "get_student_assessment_attempt",
+        { p_token: sessionToken, p_assessment_id: examId }
+    );
+
+    if (attemptError || !attempt) {
+        console.error("Secure assessment verification failed:", attemptError);
+        examTitle.textContent = "Access unavailable";
+        examMessage.textContent = "Your session or assessment eligibility could not be verified. Please contact administration if this continues.";
+        return;
+    }
 
     assessmentId = assessment.id;
-
+    attemptState = attempt;
+    studentAnswers = attempt.answers || {};
     examTitle.textContent = assessment.title;
-    examMessage.textContent = assessment.description || '';
-    durationMinutes = assessment.duration_minutes || 30;
+    examMessage.textContent = assessment.description || "";
+    durationMinutes = Number(attempt.duration_minutes || assessment.duration_minutes || 30);
 
-    const { count: finalCount } = await supabaseClient
-        .from('student_answers')
-        .select('id', { count: 'exact', head: true })
-        .eq('matric_number', matricNumber)
-        .eq('assessment_id', assessmentId)
-        .eq('is_final', true);
-
-    if (finalCount === 0) {
-        // Record (or fetch) a server-side start time for this attempt. This is
-        // the source of truth a backend sweep job uses to auto-finalize/grade
-        // students whose time ran out but who never hit submit or closed the
-        // tab/lost power before any client-side handler could fire. Using
-        // ignoreDuplicates means a page refresh mid-exam does NOT reset the
-        // clock - the first-ever start time for this attempt always wins.
-        const { data: attemptRow } = await supabaseClient
-            .from('exam_attempts')
-            .upsert(
-                { matric_number: matricNumber, assessment_id: assessmentId },
-                { onConflict: 'matric_number,assessment_id', ignoreDuplicates: true }
-            )
-            .select('started_at')
-            .maybeSingle();
-
-        let serverStartedAt = attemptRow?.started_at
-            ? new Date(attemptRow.started_at).getTime()
-            : null;
-
-        // ignoreDuplicates upserts don't return the existing row, so on a
-        // refresh (row already exists) fetch the real started_at explicitly.
-        if (!serverStartedAt) {
-            const { data: existing } = await supabaseClient
-                .from('exam_attempts')
-                .select('started_at')
-                .eq('matric_number', matricNumber)
-                .eq('assessment_id', assessmentId)
-                .maybeSingle();
-            serverStartedAt = existing?.started_at
-                ? new Date(existing.started_at).getTime()
-                : Date.now();
-        }
-
-        // ===== TIMER FIX =====
-        // We no longer trust a stored "secondsRemaining" counter, because it is
-        // only ever written when the student clicks next/prev or types an answer.
-        // Instead we store/restore an absolute end timestamp (examEndTime) and
-        // always derive timeRemaining = examEndTime - now. This survives
-        // refreshes, closed tabs, throttled background tabs, etc.
-        // The server-recorded start time is now the single source of truth
-        // for examEndTime, since a backend sweep job independently derives
-        // the same deadline from exam_attempts.started_at. Deriving it the
-        // same way here (rather than trusting a client-only timestamp) means
-        // the visible countdown and the server's auto-finalize deadline can
-        // never drift apart.
-        examEndTime = serverStartedAt + durationMinutes * 60 * 1000;
-        timeRemaining = Math.max(0, Math.round((examEndTime - Date.now()) / 1000));
-
-        startTimer();
-    } else {
+    if (attempt.finalized_at) {
         timeRemaining = 0;
-        timeDisplay.textContent = '00:00';
-        countdownBar.style.width = '0%';
+        timeDisplay.textContent = "00:00";
+        countdownBar.style.width = "0%";
+        examMessage.textContent = "You have already submitted this assessment.";
+        return;
     }
+
+    const serverStartedAt = attempt.started_at
+        ? new Date(attempt.started_at).getTime()
+        : null;
+
+    if (!serverStartedAt || !Number.isFinite(serverStartedAt)) {
+        examMessage.textContent = "Unable to establish your official assessment start time. Please refresh or contact administration.";
+        return;
+    }
+
+    examEndTime = serverStartedAt + durationMinutes * 60 * 1000;
+    timeRemaining = Math.max(0, Math.round((examEndTime - Date.now()) / 1000));
+    startTimer();
 }
 
 // ================= LOAD QUESTIONS =================
 async function loadQuestions() {
     if (!assessmentId) return;
 
-    const { count, error: checkError } = await supabaseClient
-        .from('student_answers')
-        .select('id', { count: 'exact', head: true })
-        .eq('matric_number', matricNumber)
-        .eq('assessment_id', assessmentId)
-        .eq('is_final', true);
-
-    if (checkError) 
-    console.error("Check submission error:", error);
-
-    if (count > 0) {
+    if (attemptState?.finalized_at) {
         examMessage.textContent = "You have already attempted this exam";
-
-prevBtn.disabled = true;
-nextBtn.disabled = true;
-reviewBtn.disabled = true;
-finalSubmitBtn.disabled = true;
-
+        prevBtn.disabled = true;
+        nextBtn.disabled = true;
+        reviewBtn.disabled = true;
+        finalSubmitBtn.disabled = true;
         return;
     }
 
-    const { data, error } = await supabaseClient
-        .from('questions')
-        .select('*')
-        .eq('assessment_id', assessmentId)
-        .neq('deleted', true)
-        .order('question_order', { ascending: true });
-
-    if (error || !data || data.length === 0) {
-        examMessage.textContent = "No questions available";
+    const sessionToken = sessionStorage.getItem("studentSessionToken");
+    if (!sessionToken) {
+        examMessage.textContent = "Your secure session has expired. Please sign in again.";
+        window.location.replace("login.html");
         return;
     }
 
-    const { count: draftCount } = await supabaseClient
-        .from('student_answers')
-        .select('id', { count: 'exact', head: true })
-        .eq('matric_number', matricNumber)
-        .eq('assessment_id', assessmentId)
-        .eq('is_final', false);
+    const { data, error } = await supabaseClient.rpc(
+        "get_student_assessment_questions",
+        { p_token: sessionToken, p_assessment_id: assessmentId }
+    );
 
-    // ================= RESTORE EXAM STATE =================
+    if (error) {
+        console.error("Secure question delivery failed:", error);
+        examMessage.textContent = "Unable to verify your access or load the questions. Please refresh or contact administration.";
+        return;
+    }
+
+    if (!data || data.length === 0) {
+        examMessage.textContent = "This assessment is unavailable for your account. Please contact administration if you believe this is an error.";
+        return;
+    }
+
     const savedState = localStorage.getItem(
         `exam_state_${assessmentId}_${matricNumber}`
     );
+    let state = null;
+    try { state = savedState ? JSON.parse(savedState) : null; }
+    catch (e) { console.warn("Ignoring invalid local exam state:", e); }
 
-    let restored = false;
-
-    if (savedState && draftCount > 0) {
-        const state = JSON.parse(savedState);
-
-        currentIndex = state.currentIndex || 0;
-        studentAnswers = state.studentAnswers || {};
+    const serverAnswers = attemptState?.answers || {};
+    if (state) {
+        currentIndex = Number.isInteger(state.currentIndex) ? state.currentIndex : 0;
+        studentAnswers = { ...(state.studentAnswers || {}), ...serverAnswers };
         flaggedQuestions = state.flaggedQuestions || {};
 
-        // Keep timeRemaining/examEndTime in sync with what loadActiveAssessment already
-        // computed from the real clock. We do NOT overwrite examEndTime with a stale
-        // value here - it was already correctly restored above.
-        if (!examEndTime && state.examEndTime) {
-            examEndTime = state.examEndTime;
-            timeRemaining = Math.max(0, Math.round((examEndTime - Date.now()) / 1000));
-        }
-
-        const orderMap = new Map();
-        data.forEach(q => orderMap.set(q.id, q));
-
-        questions = state.questionsOrder
+        const orderMap = new Map(data.map(q => [q.id, q]));
+        questions = Array.isArray(state.questionsOrder)
             ? state.questionsOrder.map(id => orderMap.get(id)).filter(Boolean)
             : data;
-
-        restored = true;
+        if (!questions.length) questions = data;
     } else {
         questions = shuffleArray(data).map(q => {
             if (q.question_type === "mcq" && Array.isArray(q.options)) {
@@ -494,15 +227,14 @@ finalSubmitBtn.disabled = true;
             }
             return q;
         });
-
         currentIndex = 0;
-        studentAnswers = {};
+        studentAnswers = { ...serverAnswers };
         flaggedQuestions = {};
     }
 
+    if (currentIndex >= questions.length) currentIndex = 0;
     renderQuestionWithProgress();
     saveExamState();
-
     reviewBtn.disabled = false;
     finalSubmitBtn.disabled = false;
 }
@@ -570,17 +302,7 @@ function renderQuestion() {
 
                 studentAnswers[q.id] = input.value;
 
-                const { error } = await supabaseClient
-                    .from('student_answers')
-                    .upsert({
-                        matric_number: matricNumber,
-                        assessment_id: assessmentId,
-                        question_id: q.id,
-                        answer_text: input.value,
-                        is_final: false
-                    }, {
-                        onConflict: 'matric_number,assessment_id,question_id'
-                    });
+                const error = await saveStudentAnswer(q.id, input.value);
 
                 if (error) {
                     console.error("MCQ autosave error:", error);
@@ -629,17 +351,7 @@ function renderQuestion() {
 
                 studentAnswers[q.id] = answer;
 
-                const { error } = await supabaseClient
-                    .from('student_answers')
-                    .upsert({
-                        matric_number: matricNumber,
-                        assessment_id: assessmentId,
-                        question_id: q.id,
-                        answer_text: answer,
-                        is_final: false
-                    }, {
-                        onConflict: 'matric_number,assessment_id,question_id'
-                    });
+                const error = await saveStudentAnswer(q.id, answer);
 
                 if (error) {
                     console.error("Auto save error:", error);
@@ -737,6 +449,25 @@ nextBtn.addEventListener('click', async () => {
     saveExamState();
 });
 
+async function saveStudentAnswer(questionId, answerText) {
+    const token = sessionStorage.getItem("studentSessionToken");
+    if (!token) return { message: "Secure session missing" };
+
+    const { data, error } = await supabaseClient.rpc(
+        "save_student_assessment_answer",
+        {
+            p_token: token,
+            p_assessment_id: assessmentId,
+            p_question_id: questionId,
+            p_answer_text: answerText
+        }
+    );
+
+    if (error) return error;
+    if (data !== true) return { message: "The server did not accept this answer. Your session or assessment time may have expired." };
+    return null;
+}
+
 // ================= SAVE ANSWER =================
 async function saveAnswer() {
 
@@ -761,21 +492,7 @@ async function saveAnswer() {
 
     studentAnswers[q.id] = answer;
 
-    const { error } = await supabaseClient
-        .from('student_answers')
-        .upsert(
-            {
-                matric_number: matricNumber,
-                assessment_id: assessmentId,
-                question_id: q.id,
-                answer_text: answer,
-                is_final: false,
-                updated_at: new Date().toISOString()
-            },
-            {
-                onConflict: 'matric_number,assessment_id,question_id'
-            }
-        );
+    const error = await saveStudentAnswer(q.id, answer);
 
     if (error) {
         console.error("Save answer error:", error);
@@ -1079,10 +796,13 @@ async function finalSubmit(reason = 'manual') {
         // entirely - there's no "go back" option once time is up, and no one
         // is necessarily even present to see the modal.
 
+        const token = sessionStorage.getItem("studentSessionToken");
+        if (!token) throw new Error("Secure session missing. Please sign in again.");
+
         const { error } = await supabaseClient.rpc(
-            'finalize_and_grade_assessment',
+            "finalize_student_assessment",
             {
-                p_student_matric: matricNumber,
+                p_token: token,
                 p_assessment_id: assessmentId,
                 p_reason: reason
             }
@@ -1155,76 +875,64 @@ function endTestSession() {
 // started, haven't ended, and haven't been finally submitted by this student.
 async function hasMoreAvailableAssessments() {
     try {
-        const { data: regs } = await supabaseClient
-            .from('course_registrations')
-            .select('course_id')
-            .eq('matric_number', matricNumber);
+        const token = sessionStorage.getItem("studentSessionToken");
+        if (!token) return false;
 
-        const registeredSet = new Set((regs || []).map(r => r.course_id).filter(Boolean));
-        const lb = await fetchCurrentLevelBatch();
+        const { data: accessData, error: accessError } = await supabaseClient.rpc(
+            "get_student_course_access_data",
+            { p_token: token }
+        );
+        if (accessError || !accessData?.student) throw accessError || new Error("Student session unavailable");
 
-        const { data: courseOv } = await supabaseClient
-            .from('course_access_overrides')
-            .select('course_id')
-            .eq('matric_number', matricNumber);
-        const courseOverrideSet = new Set((courseOv || []).map(o => o.course_id).filter(Boolean));
-
-        const courseIds = [...new Set([
-            ...(regs || []).map(r => r.course_id).filter(Boolean),
-            ...courseOverrideSet
-        ])];
-
-        const { data: assessOv } = await supabaseClient
-            .from('assessment_access_overrides')
-            .select('assessment_id')
-            .eq('matric_number', matricNumber);
-        const overrideIds = (assessOv || []).map(o => o.assessment_id);
+        const registeredSet = new Set(accessData.registered_course_ids || []);
+        const courseOverrideSet = new Set(accessData.course_override_ids || []);
+        const overrideIds = accessData.assessment_override_ids || [];
         const overrideSet = new Set(overrideIds);
+        const lb = {
+            level: normLB(accessData.student.level_arabic),
+            batch: normLB(accessData.student.batch)
+        };
+        const courseIds = [...new Set([...registeredSet, ...courseOverrideSet])];
 
         const examMap = {};
         if (courseIds.length) {
-            const { data } = await supabaseClient
-                .from('assessments').select('*').in('course_id', courseIds);
+            const { data, error } = await supabaseClient
+                .from("assessments").select("*").in("course_id", courseIds);
+            if (error) throw error;
             (data || []).forEach(e => { examMap[e.id] = e; });
         }
         if (overrideIds.length) {
-            const { data } = await supabaseClient
-                .from('assessments').select('*').in('id', overrideIds);
+            const { data, error } = await supabaseClient
+                .from("assessments").select("*").in("id", overrideIds);
+            if (error) throw error;
             (data || []).forEach(e => { examMap[e.id] = e; });
         }
 
         const now = new Date();
         const candidates = Object.values(examMap).filter(exam => {
             if (String(exam.id) === String(assessmentId)) return false;
-
-            // started and not ended
             if (new Date(exam.start_time) > now || new Date(exam.end_time) < now) return false;
-
-            if (exam.access_mode === 'restricted') return overrideSet.has(exam.id);
+            if (exam.access_mode === "restricted") return overrideSet.has(exam.id);
             if (exam.course_id && courseOverrideSet.has(exam.course_id)) return true;
-
-            // current level/batch, and (since this decides whether there is
-            // something he can actually go and take) registered for the course
             if (!assessmentMatchesLevelBatch(exam, lb)) return false;
             return !exam.course_id || registeredSet.has(exam.course_id);
         });
 
         if (!candidates.length) return false;
 
-        // Drop the ones already finally submitted
-        const { data: done } = await supabaseClient
-            .from('student_answers')
-            .select('assessment_id')
-            .eq('matric_number', matricNumber)
-            .eq('is_final', true)
-            .in('assessment_id', candidates.map(c => c.id))
-            .limit(1000);
-        const doneSet = new Set((done || []).map(r => String(r.assessment_id)));
-
-        return candidates.some(c => !doneSet.has(String(c.id)));
+        const { data: doneIds, error: doneError } = await supabaseClient.rpc(
+            "get_student_submitted_assessment_ids",
+            {
+                p_token: token,
+                p_assessment_ids: candidates.map(item => item.id)
+            }
+        );
+        if (doneError) throw doneError;
+        const doneSet = new Set((doneIds || []).map(String));
+        return candidates.some(item => !doneSet.has(String(item.id)));
     } catch (err) {
-        console.error('More-assessments check failed:', err);
-        return false; // fail safe: keep the normal dashboard button
+        console.error("More-assessments check failed:", err);
+        return false;
     }
 }
 
@@ -1286,9 +994,15 @@ document.getElementById('backToExamBtn').addEventListener('click', () => {
     reviewModal.style.display = 'none';
 });
 
-document.getElementById('logoutBtn').onclick = () => {
-
+document.getElementById('logoutBtn').onclick = async () => {
+    const token = sessionStorage.getItem("studentSessionToken");
+    if (token) {
+        try { await supabaseClient.rpc("revoke_student_session", { p_token: token }); }
+        catch (e) { console.warn("Session revocation request failed:", e); }
+    }
     sessionStorage.clear();
-
+    localStorage.removeItem("studentSession");
+    localStorage.removeItem("inactiveNoticeMatric");
+    localStorage.removeItem("inactiveNoticeStatus");
     window.location.href = "login.html";
 };

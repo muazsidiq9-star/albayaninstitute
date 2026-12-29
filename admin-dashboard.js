@@ -1379,7 +1379,7 @@ function editFromStudentDetails() {
 async function loadStudents() {
   const { data, error } = await db
     .from("students")
-    .select("*")
+    .select("id, created_at, fullname, email, gender, age, nationality, country, whatsapp, level_arabic, read_quran, attend_online, hear_about, class_time, reason_arabic, additional, passport_url, matric_number, status, deleted, password_changed, welcome_email_sent, admission_approved, plan_type, passport_path, payment_status, amount_due, currency_due, batch, enrolling_for, guardian_name, level_description, preferred_days, state")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -2026,7 +2026,8 @@ async function editStudent(id) {
   const cached = (window.studentsRowCache || []).find(x => x.id === id);
   const { data: s, error } = cached
     ? { data: cached, error: null }
-    : await db.from("students").select("*").eq("id", id).single();
+    : await db.from("students")
+    .select("id, created_at, fullname, email, gender, age, nationality, country, whatsapp, level_arabic, read_quran, attend_online, hear_about, class_time, reason_arabic, additional, passport_url, matric_number, status, deleted, password_changed, welcome_email_sent, admission_approved, plan_type, passport_path, payment_status, amount_due, currency_due, batch, enrolling_for, guardian_name, level_description, preferred_days, state").eq("id", id).single();
 
   if (error || !s) return;
 
@@ -4954,36 +4955,43 @@ async function changeMyPassword() {
 
 async function resetStudentPassword() {
   const matric = document.getElementById("passwordStudentSelect").value;
-  const newPassword = document.getElementById("newStudentPassword").value;
+  const passwordInput = document.getElementById("newStudentPassword");
+  const newPassword = passwordInput.value.trim();
 
   if (!matric || !newPassword) {
     alert(t("Select student and enter password"));
     return;
   }
 
-  const btn = event.target;
+  if (newPassword.length < 6) {
+    alert(t("Password must be at least 6 characters"));
+    return;
+  }
+
+  const btn = document.activeElement;
   setLoading(btn, true);
 
   try {
-    const { error } = await db
-      .from("students")
-      .update({ password: newPassword })
-      .eq("matric_number", matric);
+    const { data: success, error } = await db.rpc("admin_set_student_password", {
+      p_matric: matric,
+      p_new_password: newPassword
+    });
 
     if (error) throw error;
-    alert(t("Password updated successfully 🔐"));
+    if (success !== true) throw new Error("The password could not be updated for this student.");
 
     await sendNotification(
       matric,
       t("Password Updated"),
-      t("Your account password has been updated by the admin. Please log in with your new password.")
+      t("Your account password has been updated by the administration. Please log in with your new password.")
     );
 
+    passwordInput.value = "";
+    alert(t("Password updated successfully 🔐"));
     showToast(t("Password updated successfully"));
-    document.getElementById("newStudentPassword").value = "";
   } catch (e) {
     console.error(e);
-    alert(t("Failed to update password"));
+    alert(e.message || t("Failed to update password"));
   } finally {
     setLoading(btn, false);
   }

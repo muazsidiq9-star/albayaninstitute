@@ -493,27 +493,19 @@
        Same rule test-hall.js uses: a student_answers row with is_final = true.
        Paginated (1000-row Supabase cap; one row per question). Never blocks
        the page if the lookup fails. ── */
-    async function fetchAttemptedIds(assessmentIds) {
+        async function fetchAttemptedIds(assessmentIds) {
       const attempted = new Set();
       if (!assessmentIds.length) return attempted;
-
       try {
-        const PAGE = 1000;
-        let from = 0;
-        while (true) {
-          const { data, error } = await sb
-            .from("student_answers")
-            .select("assessment_id")
-            .eq("matric_number", matric)
-            .eq("is_final", true)
-            .in("assessment_id", assessmentIds)
-            .order("assessment_id", { ascending: true })
-            .range(from, from + PAGE - 1);
-          if (error) throw error;
-          (data || []).forEach(r => attempted.add(String(r.assessment_id)));
-          if (!data || data.length < PAGE) break;
-          from += PAGE;
-        }
+      const token = sessionStorage.getItem("studentSessionToken");
+      if (!token) throw new Error("Secure session missing. Please sign in again.");
+
+      const { data, error } = await sb.rpc(
+        "get_student_submitted_assessment_ids",
+        { p_token: token, p_assessment_ids: assessmentIds }
+      );
+      if (error) throw error;
+      (data || []).forEach(id => attempted.add(String(id)));
       } catch (e) {
         console.error("Error checking attempted assessments:", e);
       }
@@ -672,12 +664,15 @@
       try {
         // 0. The student's CURRENT level + batch decide which assessments
         //    are eligible to be shown at all.
-        const { data: student, error: studentErr } = await sb
-          .from("students")
-          .select("level_arabic, batch")
-          .eq("matric_number", matric)
-          .single();
-        if (studentErr) throw studentErr;
+        const sessionToken = sessionStorage.getItem("studentSessionToken");
+        if (!sessionToken) throw new Error("Secure student session is missing. Please sign in again.");
+        const { data: accessData, error: accessError } = await sb.rpc(
+          "get_student_course_access_data",
+          { p_token: sessionToken }
+        );
+        if (accessError) throw accessError;
+        if (!accessData?.student) throw new Error("Your active student session could not be verified.");
+        const student = accessData.student;
 
         // true  = assessment batch must equal the student's batch (blank = open to all)
         // false = only level is enforced. Keep in sync with student-exam-timetable.js
@@ -703,42 +698,21 @@
         // 1. Registered courses. These no longer decide what the student
         //    SEES -- only whether he can ENTER (unregistered ones show a
         //    "register first" modal on the Attempt button).
-        const { data: registrations, error: regErr } = await sb
-          .from("course_registrations")
-          .select("course_id")
-          .eq("matric_number", matric);
-
-        if (regErr) throw regErr;
-
         const registeredCourseSet = new Set(
-          (registrations || []).map(r => r.course_id).filter(Boolean)
+          accessData.registered_course_ids || []
         );
 
         // 1b. Course-level bypass (course_access_overrides): carryover/transfer
         //     courses. Shown regardless of current level/batch, and never
         //     asks for registration.
-        const { data: courseOverrides, error: courseOverrideErr } = await sb
-          .from("course_access_overrides")
-          .select("course_id")
-          .eq("matric_number", matric);
-
-        if (courseOverrideErr) throw courseOverrideErr;
-
         const courseOverrideSet = new Set(
-          (courseOverrides || []).map(o => o.course_id).filter(Boolean)
+          accessData.course_override_ids || []
         );
 
         // 1c. Per-assessment restriction (assessment_access_overrides): this
         //     student's own individually-granted assessment ids (e.g. a
         //     resit/makeup), fetched directly by id below.
-        const { data: myAssessmentOverrides, error: myOverrideErr } = await sb
-          .from("assessment_access_overrides")
-          .select("assessment_id")
-          .eq("matric_number", matric);
-
-        if (myOverrideErr) throw myOverrideErr;
-
-        const myOverrideAssessmentIds = (myAssessmentOverrides || []).map(o => o.assessment_id);
+        const myOverrideAssessmentIds = accessData.assessment_override_ids || [];
         const myOverrideSet = new Set(myOverrideAssessmentIds);
 
         // 2. Pull every assessment that hasn't ended (small 1-day margin for
