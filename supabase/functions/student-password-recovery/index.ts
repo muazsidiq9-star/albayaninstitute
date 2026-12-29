@@ -95,19 +95,17 @@ Deno.serve(async (req) => {
         message: "If an active student account matches that email, a verification code will be sent.",
       };
 
-      const { data: students, error: studentError } = await admin
-        .from("students")
-        .select("matric_number, fullname, email")
-        .ilike("email", email)
-        .eq("deleted", false)
-        .limit(1);
+      const { data: students, error: studentError } = await admin.rpc(
+        "lookup_student_password_recovery_target",
+        { p_email: email }
+      );
 
       if (studentError) {
         console.error("Student recovery lookup failed:", studentError.message);
         return json(generic, 200, origin);
       }
 
-      const student = students?.[0];
+      const student = Array.isArray(students) ? students[0] : null;
       if (!student) return json(generic, 200, origin);
 
       const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
