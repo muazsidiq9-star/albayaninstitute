@@ -99,7 +99,25 @@ begin
 end;
 $player_columns$;
 grant select, insert on table public.quiz_scores to anon, authenticated;
-grant select, insert on table public.student_rewards to anon, authenticated;
+grant select on table public.student_rewards to anon, authenticated;
+do $reward_columns$
+declare
+  v_column record;
+begin
+  for v_column in
+    select column_name
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'student_rewards'
+      and column_name not in ('approved_by', 'approved_at')
+  loop
+    execute format(
+      'grant insert (%I) on table public.student_rewards to anon, authenticated',
+      v_column.column_name
+    );
+  end loop;
+end;
+$reward_columns$;
 grant update (status, claimed_at) on table public.student_rewards to anon, authenticated;
 
 create policy quiz_players_select_own_session
@@ -409,10 +427,9 @@ begin
     from totals t
     left join public.quiz_players qp on qp.matric_number = t.matric_number
     where not coalesce(p_filter_batch, false)
-       or (
-         v_batch is not null and v_level is not null
-         and qp.batch = v_batch and qp.level_arabic = v_level
-       )
+       or v_batch is null
+       or v_level is null
+       or (qp.batch = v_batch and qp.level_arabic = v_level)
     order by t.xp desc, t.matric_number
     limit 20
   )
