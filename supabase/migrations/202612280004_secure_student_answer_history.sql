@@ -74,3 +74,8 @@ drop policy if exists exam_attempts_update_admin on public.exam_attempts;
 drop policy if exists "students manage own attempt" on public.exam_attempts;
 
 revoke all on table public.exam_attempts from anon, authenticated;
+
+-- The legacy readable view bypasses the table's RLS and exposes attempt
+-- metadata, including student matric numbers. Student and staff workflows
+-- now use token-bound or role-checked RPCs instead.
+revoke all on table public.exam_attempts_readable from public, anon, authenticated;
