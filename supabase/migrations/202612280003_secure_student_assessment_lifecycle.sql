@@ -102,6 +102,18 @@ begin
   end if;
 
   if not v_assessment_override and not v_course_override then
+    -- Match the institute's outstanding-fee rule on the server. A student
+    -- must have no unpaid, non-deleted billing rows before CBT access is
+    -- granted, even when the current month's payment is marked as paid.
+    if exists (
+      select 1 from public.student_fee_status sf
+      where sf.matric_number = v_matric
+        and lower(btrim(coalesce(sf.status, ''))) = 'unpaid'
+        and coalesce(sf.deleted, false) = false
+    ) then
+      return null;
+    end if;
+
     select exists (
       select 1 from public.payments p
       where p.matric_number = v_matric
