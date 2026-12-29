@@ -4955,7 +4955,7 @@ async function changeMyPassword() {
 async function resetStudentPassword() {
   const matric = document.getElementById("passwordStudentSelect").value;
   const passwordInput = document.getElementById("newStudentPassword");
-  const newPassword = passwordInput.value;
+  const newPassword = passwordInput.value.trim();
 
   if (!matric || !newPassword) {
     alert(t("Select student and enter password"));
