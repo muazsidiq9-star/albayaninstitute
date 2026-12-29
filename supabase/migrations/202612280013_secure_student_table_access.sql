@@ -152,10 +152,11 @@ create policy grades_update_teacher_hod
     )
   );
 
--- Remove broad table privileges from the public roles. Keep staff write
--- privileges and existing role-specific policies intact.
-revoke all privileges on table public.students from public, anon;
-revoke select on table public.students from authenticated;
+-- Remove broad table privileges, including TRUNCATE and TRIGGER, from
+-- public roles. Staff writes are re-granted explicitly and remain subject to
+-- the existing role-specific RLS policies.
+revoke all privileges on table public.students from public, anon, authenticated;
+grant insert, update, delete on table public.students to authenticated;
 
 -- Grant authenticated staff column-level SELECT on every student field except
 -- password. RLS above still decides which staff roles may see student rows.
