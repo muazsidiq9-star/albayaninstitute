@@ -43,10 +43,35 @@ as $function$
   );
 $function$;
 
+create or replace function private.teacher_can_manage_grade(
+  p_matric text,
+  p_course text
+)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select exists (
+    select 1
+    from public.course_registrations cr
+    join public.course_sections cs
+      on cs.id = cr.section_id
+     and cs.course_id = cr.course_id
+    join public.courses c on c.id = cs.course_id
+    where cr.matric_number = p_matric
+      and lower(btrim(c.course_name)) = lower(btrim(p_course))
+      and cs.instructor_id = auth.uid()
+  );
+$function$;
+
 revoke all on function private.teacher_can_view_section(uuid) from public, anon;
 revoke all on function private.teacher_can_view_student(text) from public, anon;
+revoke all on function private.teacher_can_manage_grade(text, text) from public, anon;
 grant execute on function private.teacher_can_view_section(uuid) to authenticated;
 grant execute on function private.teacher_can_view_student(text) to authenticated;
+grant execute on function private.teacher_can_manage_grade(text, text) to authenticated;
 
 create index if not exists idx_course_sections_instructor_id
   on public.course_sections (instructor_id);
@@ -75,6 +100,55 @@ create policy students_select_staff
     or (
       public.get_my_role() in ('teacher', 'admissions_officer')
       and private.teacher_can_view_student(matric_number)
+    )
+  );
+
+-- Teachers may read or modify grades only for students registered in the
+-- course sections assigned to their own authenticated staff account.
+drop policy if exists grades_select_staff on public.grades;
+create policy grades_select_staff
+  on public.grades
+  for select to authenticated
+  using (
+    public.is_admin()
+    or public.get_my_role() in ('h_o_d', 'registrar', 'bursar')
+    or (
+      public.get_my_role() in ('teacher', 'admissions_officer')
+      and private.teacher_can_manage_grade(matric_number, course)
+    )
+  );
+
+drop policy if exists grades_insert_teacher_hod on public.grades;
+create policy grades_insert_teacher_hod
+  on public.grades
+  for insert to authenticated
+  with check (
+    public.is_admin()
+    or public.get_my_role() = 'h_o_d'
+    or (
+      public.get_my_role() = 'teacher'
+      and private.teacher_can_manage_grade(matric_number, course)
+    )
+  );
+
+drop policy if exists grades_update_teacher_hod on public.grades;
+create policy grades_update_teacher_hod
+  on public.grades
+  for update to authenticated
+  using (
+    public.is_admin()
+    or public.get_my_role() = 'h_o_d'
+    or (
+      public.get_my_role() = 'teacher'
+      and private.teacher_can_manage_grade(matric_number, course)
+    )
+  )
+  with check (
+    public.is_admin()
+    or public.get_my_role() = 'h_o_d'
+    or (
+      public.get_my_role() = 'teacher'
+      and private.teacher_can_manage_grade(matric_number, course)
     )
   );
 
