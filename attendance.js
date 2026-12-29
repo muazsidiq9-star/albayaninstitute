@@ -58,10 +58,18 @@ document.addEventListener("DOMContentLoaded", () => {
       return null;
     }
 
-    return currentStudent; // { matric_number, fullname, email, level, ... }
+    const sessionToken =
+      parsed.sessionToken ||
+      sessionStorage.getItem("studentSessionToken");
+
+    if (!sessionToken) return null;
+
+    return { student: currentStudent, sessionToken };
   }
 
-  const student = getActiveStudentSession();
+  const activeSession = getActiveStudentSession();
+  const student = activeSession?.student || null;
+  const studentToken = activeSession?.sessionToken || null;
 
   if (!student) {
     // Send them to login, but remember where to come back to.
@@ -82,12 +90,22 @@ document.addEventListener("DOMContentLoaded", () => {
   async function loadSession() {
     showState("loading");
 
-    const { data, error } = await supabase.rpc("get_session_by_token", {
-      p_token: token
+    const { data, error } = await supabase.rpc("get_student_attendance_session", {
+      p_attendance_token: token,
+      p_student_token: studentToken
     });
 
     if (error || !data || data.found === false) {
-      showState("invalidLink");
+      if (data?.reason === "account_inactive") {
+        showBlocked(
+          t("Account Inactive"),
+          t("Your account is currently inactive. Please contact the administration.")
+        );
+      } else if (data?.reason === "invalid_student_session") {
+        showState("notLoggedIn");
+      } else {
+        showState("invalidLink");
+      }
       return;
     }
 
@@ -147,10 +165,9 @@ document.addEventListener("DOMContentLoaded", () => {
     readyError.style.display = "none";
 
     try {
-      const { data, error } = await supabase.rpc("mark_attendance", {
-        p_token: token,
-        p_matric_number: student.matric_number,
-        p_ip_address: null,
+      const { data, error } = await supabase.rpc("mark_student_attendance", {
+        p_attendance_token: token,
+        p_student_token: studentToken,
         p_user_agent: navigator.userAgent
       });
 
@@ -184,6 +201,15 @@ document.addEventListener("DOMContentLoaded", () => {
             break;
           case "invalid_token":
             showState("invalidLink");
+            break;
+          case "invalid_student_session":
+            showState("notLoggedIn");
+            break;
+          case "account_inactive":
+            showBlocked(
+              t("Account Inactive"),
+              t("Your account is currently inactive. Please contact the administration.")
+            );
             break;
           default:
             readyError.textContent = t("Could not mark attendance. Please try again.");
