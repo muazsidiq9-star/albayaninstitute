@@ -156,7 +156,7 @@ create policy grades_update_teacher_hod
 -- public roles. Staff writes are re-granted explicitly and remain subject to
 -- the existing role-specific RLS policies.
 revoke all privileges on table public.students from public, anon, authenticated;
-grant insert, update, delete on table public.students to authenticated;
+grant insert, delete on table public.students to authenticated;
 
 -- Grant authenticated staff column-level SELECT on every student field except
 -- password. RLS above still decides which staff roles may see student rows.
@@ -171,13 +171,13 @@ begin
       and table_name = 'students'
   loop
     execute format(
-      'revoke select (%I) on table public.students from public, anon, authenticated',
+      'revoke all privileges (%I) on table public.students from public, anon, authenticated',
       v_column.column_name
     );
 
     if v_column.column_name <> 'password' then
       execute format(
-        'grant select (%I) on table public.students to authenticated',
+        'grant select, update (%I) on table public.students to authenticated',
         v_column.column_name
       );
     end if;
@@ -218,4 +218,51 @@ $function$;
 revoke all on function public.get_student_password_for_admin(text)
   from public, anon;
 grant execute on function public.get_student_password_for_admin(text)
+  to authenticated;
+
+-- The administration password-reset card remains available to directors,
+-- but password writes are performed through this role-checked RPC rather
+-- than a broad direct UPDATE grant on the students table.
+create or replace function public.admin_set_student_password(
+  p_matric text,
+  p_new_password text
+)
+returns boolean
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_updated integer;
+begin
+  if not exists (
+    select 1
+    from public.profiles p
+    where p.id = auth.uid()
+      and p.role in ('mudeer', 'assistant_mudeer')
+  ) then
+    raise exception 'You are not authorised to reset student passwords.';
+  end if;
+
+  if p_matric is null or btrim(p_matric) = ''
+     or p_new_password is null
+     or length(p_new_password) < 6
+     or length(p_new_password) > 1024 then
+    raise exception 'Select a student and enter a password of at least 6 characters.';
+  end if;
+
+  update public.students
+  set password = p_new_password,
+      password_changed = true
+  where matric_number = btrim(p_matric)
+    and coalesce(deleted, false) = false;
+
+  get diagnostics v_updated = row_count;
+  return v_updated = 1;
+end;
+$function$;
+
+revoke all on function public.admin_set_student_password(text, text)
+  from public, anon;
+grant execute on function public.admin_set_student_password(text, text)
   to authenticated;
