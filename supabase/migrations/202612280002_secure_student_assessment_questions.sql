@@ -32,7 +32,6 @@ declare
   v_is_assessment_override boolean := false;
   v_has_course_override boolean := false;
   v_is_registered boolean := false;
-  v_has_paid boolean := false;
   v_attempt_started timestamptz;
   v_attempt_finalized timestamptz;
   v_attempt_duration integer;
@@ -117,8 +116,7 @@ begin
     end if;
   end if;
 
-  -- Assessment-specific listing grants a payment exception. A course-level
-  -- override also grants the existing carryover/payment exception.
+  -- Explicit assessment or course overrides retain their existing billing exception.
   if not v_is_assessment_override and not v_has_course_override then
     -- Recheck outstanding billing rows at question-delivery time as well as
     -- when the attempt is created. This prevents a previously created attempt
@@ -131,8 +129,6 @@ begin
     ) then
       return;
     end if;
-
-
   end if;
 
   -- Questions are available only after the server has created an attempt.
