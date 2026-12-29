@@ -4954,43 +4954,36 @@ async function changeMyPassword() {
 
 async function resetStudentPassword() {
   const matric = document.getElementById("passwordStudentSelect").value;
-  const passwordInput = document.getElementById("newStudentPassword");
-  const newPassword = passwordInput.value.trim();
+  const newPassword = document.getElementById("newStudentPassword").value;
 
   if (!matric || !newPassword) {
     alert(t("Select student and enter password"));
     return;
   }
 
-  if (newPassword.length < 8) {
-    alert(t("Password must be at least 8 characters"));
-    return;
-  }
-
-  const btn = document.activeElement;
+  const btn = event.target;
   setLoading(btn, true);
 
   try {
-    const { data: success, error } = await db.rpc("admin_set_student_password", {
-      p_matric: matric,
-      p_new_password: newPassword
-    });
+    const { error } = await db
+      .from("students")
+      .update({ password: newPassword })
+      .eq("matric_number", matric);
 
     if (error) throw error;
-    if (success !== true) throw new Error("The password could not be updated for this student.");
+    alert(t("Password updated successfully 🔐"));
 
     await sendNotification(
       matric,
       t("Password Updated"),
-      t("Your account password has been updated by the administration. Please log in with your new password.")
+      t("Your account password has been updated by the admin. Please log in with your new password.")
     );
 
-    passwordInput.value = "";
-    alert(t("Password updated successfully 🔐"));
     showToast(t("Password updated successfully"));
+    document.getElementById("newStudentPassword").value = "";
   } catch (e) {
     console.error(e);
-    alert(e.message || t("Failed to update password"));
+    alert(t("Failed to update password"));
   } finally {
     setLoading(btn, false);
   }
