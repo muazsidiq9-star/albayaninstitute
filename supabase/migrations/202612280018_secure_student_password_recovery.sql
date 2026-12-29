@@ -1,6 +1,29 @@
 -- Replace the public student password reset endpoint with a one-time
 -- email verification code consumed only by the server-side recovery function.
 
+create or replace function public.lookup_student_password_recovery_target(p_email text)
+returns table (
+  matric_number text,
+  fullname text,
+  email text
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select s.matric_number, s.fullname, s.email
+  from public.students s
+  where lower(btrim(s.email)) = lower(btrim(p_email))
+    and coalesce(s.deleted, false) = false
+  limit 1;
+$function$;
+
+revoke all on function public.lookup_student_password_recovery_target(text)
+  from public, anon, authenticated;
+grant execute on function public.lookup_student_password_recovery_target(text)
+  to service_role;
+
 create table if not exists public.student_password_reset_codes (
   id uuid primary key default gen_random_uuid(),
   matric_number text not null,
@@ -73,10 +96,6 @@ begin
     set password = p_new_password,
         password_changed = true
   where s.matric_number = v_reset.matric_number
-    and lower(btrim(s.email)) = lower(btrim(
-      (select s2.email from public.students s2
-       where s2.matric_number = v_reset.matric_number)
-    ))
     and coalesce(s.deleted, false) = false;
 
   get diagnostics v_updated = row_count;
