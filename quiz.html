@@ -697,7 +697,28 @@
         document.body.prepend(banner);
       });
     } else {
-      window.sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      let studentSessionToken = null;
+      try {
+        const savedStudentSession = JSON.parse(localStorage.getItem("studentSession") || "null");
+        if (
+          savedStudentSession &&
+          savedStudentSession.role === "student" &&
+          savedStudentSession.expiresAt > Date.now() &&
+          typeof savedStudentSession.sessionToken === "string"
+        ) {
+          studentSessionToken = savedStudentSession.sessionToken;
+        }
+      } catch (sessionError) {
+        console.warn("[QUIZ SESSION] Could not read saved student session.");
+      }
+
+      window.sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+        global: {
+          headers: studentSessionToken
+            ? { "x-student-session": studentSessionToken }
+            : {}
+        }
+      });
     }
   </script>
   
