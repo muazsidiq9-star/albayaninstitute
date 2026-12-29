@@ -53,11 +53,11 @@ begin
      or v_email !~* '^[A-Z0-9._%+\\-]+@[A-Z0-9.\\-]+\\.[A-Z]{2,}$'
      or length(v_country) < 2
      or length(v_country) > 100
-     or not case
+     or (case
        when coalesce(p_application->>'age', '') ~ '^[0-9]{1,3}$'
          then (p_application->>'age')::integer between 1 and 120
        else false
-     end
+     end) is not true
      or nullif(btrim(p_application->>'gender'), '') is null
      or nullif(btrim(p_application->>'whatsapp'), '') is null
      or nullif(btrim(p_application->>'level_arabic'), '') is null
