@@ -278,6 +278,15 @@ revoke all on function public.unregister_student_course(text, uuid)
 grant execute on function public.unregister_student_course(text, uuid)
   to anon, authenticated;
 
+-- Course-level metadata is public, but it still needs RLS enabled because
+-- the table is exposed through the Data API. Preserve read-only public access.
+alter table public.course_levels enable row level security;
+drop policy if exists course_levels_read_public on public.course_levels;
+create policy course_levels_read_public
+  on public.course_levels
+  for select to anon, authenticated
+  using (true);
+
 -- Replace permissive student-facing table policies with authenticated staff
 -- policies. Student clients use the token-bound RPCs above.
 drop policy if exists allow_all_course_registrations on public.course_registrations;
