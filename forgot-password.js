@@ -25,35 +25,11 @@ const userType =
   new URLSearchParams(window.location.search)
     .get("type");
 
-if (userType !== "auth") {
-  const instructions = document.querySelector(".login-card-header p");
-  if (instructions) {
-    instructions.textContent = t(
-      "For student accounts, please contact the administration to have your password reset."
-    );
-
-    const contactLink = document.createElement("a");
-    contactLink.href = "https://wa.me/2347054711066";
-    contactLink.target = "_blank";
-    contactLink.rel = "noopener noreferrer";
-    contactLink.textContent = t("Contact administration on WhatsApp");
-    contactLink.style.display = "inline-block";
-    contactLink.style.marginTop = "12px";
-    instructions.appendChild(document.createElement("br"));
-    instructions.appendChild(contactLink);
-  }
-
-  form?.querySelector(".form-group")?.remove();
-  form?.querySelector(".submit-btn")?.remove();
-}
-
 if (form) {
 
   form.addEventListener("submit", async (e) => {
 
     e.preventDefault();
-
-    if (userType !== "auth") return;
 
     const email = emailInput.value.trim();
 
@@ -86,7 +62,102 @@ if (form) {
         return;
       }
 
-      return;
+      const { data: rows, error: resetError } =
+        await sb.rpc("reset_student_password_by_email", { p_email: email });
+
+      const result = rows && rows.length > 0 ? rows[0] : null;
+
+      if (resetError || !result) {
+
+        showError(
+          t("No student found with this email.")
+        );
+
+        return;
+      }
+
+      const tempPassword = result.temp_password;
+      const student = { matric_number: result.matric_number };
+
+      await sb
+        .from("notifications")
+        .insert([
+          {
+            matric_number:
+              student.matric_number,
+            title:
+              t("Password Reset"),
+            message:
+              t("Your password was just reset. If this wasn't you, contact admin immediately."),
+            created_at:
+              new Date().toISOString()
+          }
+        ]);
+
+      successMsg.style.display = "block";
+      errorMsg.style.display = "none";
+
+      successMsg.innerHTML = `
+        ${t("Temporary password generated:")}
+        <div style="display:flex;align-items:center;margin-top:5px;">
+          <input
+            type="password"
+            id="tempPass"
+            value="${tempPassword}"
+            readonly
+            style="
+              flex:1;
+              padding:5px;
+              border:1px solid var(--border-color);
+              border-radius:5px;
+              margin-right:5px;
+            "
+          >
+
+          <button
+            type="button"
+            id="toggleTempPass"
+            style="margin-right:5px;"
+          >
+            👁️
+          </button>
+
+          <button
+            type="button"
+            id="copyTempPass"
+          >
+            📋
+          </button>
+        </div>
+      `;
+
+      emailInput.value = "";
+
+      const tempPassInput =
+        document.getElementById("tempPass");
+
+      document
+        .getElementById("toggleTempPass")
+        .addEventListener("click", () => {
+
+          tempPassInput.type =
+            tempPassInput.type === "password"
+              ? "text"
+              : "password";
+        });
+
+      document
+        .getElementById("copyTempPass")
+        .addEventListener("click", () => {
+
+          navigator.clipboard.writeText(
+            tempPassword
+          );
+
+          showSuccess(
+            t("Temporary password copied to clipboard!")
+          );
+        });
 
     } catch (err) {
 
