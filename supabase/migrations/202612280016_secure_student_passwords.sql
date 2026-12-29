@@ -113,6 +113,8 @@ grant execute on function public.login_student_with_session(text, text) to anon,
 
 -- A student can change only their own password using a currently valid
 -- server-issued student session. Other sessions are revoked after a change.
+drop function if exists public.change_student_password(text, text, text);
+
 create or replace function public.change_student_password(
   p_token text,
   p_current_password text,
