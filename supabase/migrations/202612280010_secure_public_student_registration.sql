@@ -127,7 +127,8 @@ begin
     level_arabic, read_quran, attend_online, hear_about, class_time,
     reason_arabic, additional, passport_url, passport_path, plan_type,
     payment_status, amount_due, currency_due, batch, enrolling_for,
-    guardian_name, level_description, preferred_days, state
+    guardian_name, level_description, preferred_days, state,
+    status, admission_approved
   )
   values (
     v_fullname,
@@ -157,7 +158,9 @@ begin
     nullif(btrim(p_application->>'guardian_name'), ''),
     nullif(btrim(p_application->>'level_description'), ''),
     nullif(btrim(p_application->>'preferred_days'), ''),
-    nullif(btrim(p_application->>'state'), '')
+    nullif(btrim(p_application->>'state'), ''),
+    'inactive',
+    false
   )
   returning matric_number into v_matric;
 
