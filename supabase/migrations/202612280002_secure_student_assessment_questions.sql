@@ -120,6 +120,18 @@ begin
   -- Assessment-specific listing grants a payment exception. A course-level
   -- override also grants the existing carryover/payment exception.
   if not v_is_assessment_override and not v_has_course_override then
+    -- Recheck outstanding billing rows at question-delivery time as well as
+    -- when the attempt is created. This prevents a previously created attempt
+    -- from bypassing a newly recorded unpaid fee.
+    if exists (
+      select 1 from public.student_fee_status sf
+      where sf.matric_number = v_matric
+        and lower(btrim(coalesce(sf.status, ''))) = 'unpaid'
+        and coalesce(sf.deleted, false) = false
+    ) then
+      return;
+    end if;
+
     select exists (
       select 1
       from public.payments p
