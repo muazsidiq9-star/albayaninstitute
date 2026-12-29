@@ -36,13 +36,14 @@ async function sha256(value: string) {
 }
 
 function escapeHtml(value: string) {
-  return value.replace(/[&<>"']/g, (char) => ({
+  const replacements: Record<string, string> = {
     "&": "&amp;",
     "<": "&lt;",
     ">": "&gt;",
     '"': "&quot;",
     "'": "&#39;",
-  })[char] || char);
+  };
+  return value.replace(/[&<>"']/g, (char) => replacements[char] || char);
 }
 
 Deno.serve(async (req) => {
