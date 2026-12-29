@@ -38,6 +38,10 @@ create table if not exists public.student_password_reset_codes (
 create index if not exists student_password_reset_codes_email_created_idx
   on public.student_password_reset_codes (email_hash, created_at desc);
 
+create unique index if not exists student_password_reset_codes_one_active_idx
+  on public.student_password_reset_codes (email_hash)
+  where consumed_at is null;
+
 alter table public.student_password_reset_codes enable row level security;
 revoke all privileges on table public.student_password_reset_codes
   from public, anon, authenticated;
