@@ -62,102 +62,13 @@ if (form) {
         return;
       }
 
-      const { data: rows, error: resetError } =
-        await sb.rpc("reset_student_password_by_email", { p_email: email });
-
-      const result = rows && rows.length > 0 ? rows[0] : null;
-
-      if (resetError || !result) {
-
-        showError(
-          t("No student found with this email.")
-        );
-
-        return;
-      }
-
-      const tempPassword = result.temp_password;
-      const student = { matric_number: result.matric_number };
-
-      await sb
-        .from("notifications")
-        .insert([
-          {
-            matric_number:
-              student.matric_number,
-            title:
-              t("Password Reset"),
-            message:
-              t("Your password was just reset. If this wasn't you, contact admin immediately."),
-            created_at:
-              new Date().toISOString()
-          }
-        ]);
-
-      successMsg.style.display = "block";
-      errorMsg.style.display = "none";
-
-      successMsg.innerHTML = `
-        ${t("Temporary password generated:")}
-        <div style="display:flex;align-items:center;margin-top:5px;">
-          <input
-            type="password"
-            id="tempPass"
-            value="${tempPassword}"
-            readonly
-            style="
-              flex:1;
-              padding:5px;
-              border:1px solid var(--border-color);
-              border-radius:5px;
-              margin-right:5px;
-            "
-          >
-
-          <button
-            type="button"
-            id="toggleTempPass"
-            style="margin-right:5px;"
-          >
-            👁️
-          </button>
-
-          <button
-            type="button"
-            id="copyTempPass"
-          >
-            📋
-          </button>
-        </div>
-      `;
-
-      emailInput.value = "";
-
-      const tempPassInput =
-        document.getElementById("tempPass");
-
-      document
-        .getElementById("toggleTempPass")
-        .addEventListener("click", () => {
-
-          tempPassInput.type =
-            tempPassInput.type === "password"
-              ? "text"
-              : "password";
-        });
-
-      document
-        .getElementById("copyTempPass")
-        .addEventListener("click", () => {
-
-          navigator.clipboard.writeText(
-            tempPassword
-          );
-
-          showSuccess(
-            t("Temporary password copied to clipboard!")
-          );
-        });
+      // Student password recovery is handled by an authorised administrator.
+      // The former email-only reset RPC has been disabled because an email
+      // address alone is not sufficient proof of account ownership.
+      showError(
+        t("Please contact the administration on WhatsApp at +2347054711066 to reset your password.")
+      );
+      return;
 
     } catch (err) {
 
