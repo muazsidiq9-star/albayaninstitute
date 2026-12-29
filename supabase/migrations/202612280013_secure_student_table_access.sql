@@ -1,6 +1,6 @@
 -- The students table contains password and sensitive profile fields.
--- Browser clients may read ordinary student fields only. Password access is
--- restricted to the director-level RPC below; public student access is removed.
+-- Student-facing clients use token-bound RPCs. Authenticated staff reads are
+-- limited by role, assigned course sections, and column-level privileges.
 
 drop policy if exists students_select_login on public.students;
 drop policy if exists students_update_public on public.students;
