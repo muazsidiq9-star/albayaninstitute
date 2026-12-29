@@ -24,7 +24,6 @@ declare
   v_assessment_override boolean := false;
   v_course_override boolean := false;
   v_registered boolean := false;
-  v_paid boolean := false;
 begin
   if p_token is null or length(p_token) < 40 or length(p_token) > 200
      or p_assessment_id is null then
@@ -104,7 +103,7 @@ begin
   if not v_assessment_override and not v_course_override then
     -- Match the institute's outstanding-fee rule on the server. A student
     -- must have no unpaid, non-deleted billing rows before CBT access is
-    -- granted, even when the current month's payment is marked as paid.
+    -- granted. A current-month payment does not cancel an older unpaid fee.
     if exists (
       select 1 from public.student_fee_status sf
       where sf.matric_number = v_matric
@@ -113,8 +112,6 @@ begin
     ) then
       return null;
     end if;
-
-
   end if;
 
   return v_matric;
