@@ -1,21 +1,42 @@
 -- Secure student passwords while preserving the existing custom student login.
--- Existing passwords are converted in-place to bcrypt hashes. For accounts that
--- still use matric-number-as-password, the matric number is hashed as well.
+-- Password hashes are stored in a private table, not in students.password,
+-- so broad staff student-record queries cannot expose credential hashes.
 
-update public.students
-set password = extensions.crypt(
-      coalesce(nullif(password, ''), matric_number),
+create table if not exists public.student_password_credentials (
+  matric_number text primary key,
+  password_hash text not null,
+  updated_at timestamptz not null default now(),
+  constraint student_password_hash_bcrypt
+    check (password_hash ~ '^[$]2[aby][$]')
+);
+
+alter table public.student_password_credentials enable row level security;
+revoke all on table public.student_password_credentials from public, anon, authenticated;
+
+-- Preserve existing credentials. Accounts without a separately assigned
+-- password currently use their matric number as the initial password.
+insert into public.student_password_credentials (matric_number, password_hash)
+select
+  s.matric_number,
+  case
+    when s.password ~ '^[$]2[aby][$]' then s.password
+    else extensions.crypt(
+      coalesce(nullif(s.password, ''), s.matric_number),
       extensions.gen_salt('bf', 12)
-    ),
+    )
+  end
+from public.students s
+where s.matric_number is not null
+on conflict (matric_number) do nothing;
+
+-- Remove all readable legacy password values from the student records.
+update public.students
+set password = null,
     password_changed = true
-where matric_number is not null
-  and (
-    password is null
-    or password !~ '^[$]2[aby][$]'
-  );
+where matric_number is not null;
 
 -- Keep the existing login response and 14-day session behaviour, but verify
--- changed passwords against bcrypt hashes instead of comparing plaintext.
+-- changed passwords against bcrypt hashes in the private credentials table.
 create or replace function public.login_student_with_session(
   p_email text,
   p_password text
@@ -56,10 +77,12 @@ begin
     s.country,
     s.plan_type,
     s.status,
-    s.password,
-    s.password_changed
+    s.password_changed,
+    c.password_hash
   into v_student
   from public.students as s
+  left join public.student_password_credentials as c
+    on c.matric_number = s.matric_number
   where lower(s.email) = lower(btrim(p_email))
     and coalesce(s.deleted, false) = false
   limit 1;
@@ -69,9 +92,9 @@ begin
   end if;
 
   if coalesce(v_student.password_changed, false) then
-    if v_student.password is not null
-       and v_student.password ~ '^[$]2[aby][$]' then
-      v_valid := extensions.crypt(p_password, v_student.password) = v_student.password;
+    if v_student.password_hash is not null then
+      v_valid :=
+        extensions.crypt(p_password, v_student.password_hash) = v_student.password_hash;
     end if;
   else
     -- Compatibility for newly created accounts that have not yet had a
@@ -115,7 +138,7 @@ grant execute on function public.login_student_with_session(text, text) to anon,
 -- server-issued student session. Other sessions are revoked after a change.
 drop function if exists public.change_student_password(text, text, text);
 
-create or replace function public.change_student_password(
+create function public.change_student_password(
   p_token text,
   p_current_password text,
   p_new_password text
@@ -140,10 +163,12 @@ begin
 
   v_token_hash := encode(extensions.digest(p_token, 'sha256'), 'hex');
 
-  select s.matric_number, s.password, s.password_changed
+  select s.matric_number, s.password_changed, c.password_hash
   into v_student
   from public.student_sessions ss
   join public.students s on s.matric_number = ss.matric_number
+  left join public.student_password_credentials c
+    on c.matric_number = s.matric_number
   where ss.token_hash = v_token_hash
     and ss.revoked_at is null
     and ss.expires_at > now()
@@ -155,10 +180,9 @@ begin
   end if;
 
   if coalesce(v_student.password_changed, false) then
-    if v_student.password is not null
-       and v_student.password ~ '^[$]2[aby][$]' then
+    if v_student.password_hash is not null then
       v_current_valid :=
-        extensions.crypt(p_current_password, v_student.password) = v_student.password;
+        extensions.crypt(p_current_password, v_student.password_hash) = v_student.password_hash;
     end if;
   else
     v_current_valid := (p_current_password = v_student.matric_number);
@@ -168,8 +192,18 @@ begin
     return false;
   end if;
 
+  insert into public.student_password_credentials (matric_number, password_hash, updated_at)
+  values (
+    v_student.matric_number,
+    extensions.crypt(p_new_password, extensions.gen_salt('bf', 12)),
+    now()
+  )
+  on conflict (matric_number) do update
+    set password_hash = excluded.password_hash,
+        updated_at = excluded.updated_at;
+
   update public.students
-  set password = extensions.crypt(p_new_password, extensions.gen_salt('bf', 12)),
+  set password = null,
       password_changed = true
   where matric_number = v_student.matric_number;
 
@@ -227,7 +261,7 @@ begin
   v_actor := auth.uid();
 
   update public.students
-  set password = extensions.crypt(p_new_password, extensions.gen_salt('bf', 12)),
+  set password = null,
       password_changed = true
   where matric_number = btrim(p_matric)
     and coalesce(deleted, false) = false;
@@ -236,6 +270,16 @@ begin
   if v_updated <> 1 then
     return false;
   end if;
+
+  insert into public.student_password_credentials (matric_number, password_hash, updated_at)
+  values (
+    btrim(p_matric),
+    extensions.crypt(p_new_password, extensions.gen_salt('bf', 12)),
+    now()
+  )
+  on conflict (matric_number) do update
+    set password_hash = excluded.password_hash,
+        updated_at = excluded.updated_at;
 
   update public.student_sessions
   set revoked_at = now()
