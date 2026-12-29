@@ -284,18 +284,24 @@ declare
   v_matric text;
   v_score numeric;
   v_reason text;
+  v_attempt_locked boolean := false;
 begin
   v_matric := public._student_assessment_matric(p_token, p_assessment_id, false);
   if v_matric is null then
     raise exception 'Your account is not currently eligible to submit this assessment.';
   end if;
 
-  if not exists (
-    select 1 from public.exam_attempts ea
-    where ea.matric_number = v_matric
-      and ea.assessment_id = p_assessment_id
-  ) then
-    raise exception 'No active assessment attempt was found.';
+  -- Serialize finalization with answer saves and other finalization calls.
+  -- The same attempt row is locked by save_student_assessment_answer.
+  select true into v_attempt_locked
+  from public.exam_attempts ea
+  where ea.matric_number = v_matric
+    and ea.assessment_id = p_assessment_id
+    and ea.finalized_at is null
+  for update;
+
+  if not coalesce(v_attempt_locked, false) then
+    raise exception 'No active, unfinalized assessment attempt was found.';
   end if;
 
   v_reason := case
