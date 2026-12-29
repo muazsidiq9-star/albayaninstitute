@@ -6,17 +6,75 @@ drop policy if exists students_select_login on public.students;
 drop policy if exists students_update_public on public.students;
 drop policy if exists students_insert_public on public.students;
 
+-- Teachers and admissions officers should only see students attached to
+-- course sections assigned to their own authenticated staff account.
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+
+create or replace function private.teacher_can_view_section(p_section_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select exists (
+    select 1
+    from public.course_sections cs
+    where cs.id = p_section_id
+      and cs.instructor_id = auth.uid()
+  );
+$function$;
+
+create or replace function private.teacher_can_view_student(p_matric text)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $function$
+  select exists (
+    select 1
+    from public.course_registrations cr
+    join public.course_sections cs on cs.id = cr.section_id
+    where cr.matric_number = p_matric
+      and cs.instructor_id = auth.uid()
+  );
+$function$;
+
+revoke all on function private.teacher_can_view_section(uuid) from public, anon;
+revoke all on function private.teacher_can_view_student(text) from public, anon;
+grant execute on function private.teacher_can_view_section(uuid) to authenticated;
+grant execute on function private.teacher_can_view_student(text) to authenticated;
+
+create index if not exists idx_course_sections_instructor_id
+  on public.course_sections (instructor_id);
+
+-- Teachers may read only registrations belonging to their own sections.
+-- Registrar, HOD and directors retain their existing wider management access.
+drop policy if exists course_reg_select_staff on public.course_registrations;
+create policy course_reg_select_staff
+  on public.course_registrations
+  for select to authenticated
+  using (
+    public.is_admin()
+    or public.get_my_role() in ('registrar', 'h_o_d')
+    or (
+      public.get_my_role() in ('teacher', 'admissions_officer')
+      and private.teacher_can_view_section(section_id)
+    )
+  );
+
 create policy students_select_staff
   on public.students
   for select to authenticated
   using (
     public.is_admin()
-    or public.get_my_role() in (
-      'registrar',
-      'h_o_d',
-      'teacher',
-      'bursar',
-      'admissions_officer'
+    or public.get_my_role() in ('registrar', 'h_o_d', 'bursar')
+    or (
+      public.get_my_role() in ('teacher', 'admissions_officer')
+      and private.teacher_can_view_student(matric_number)
     )
   );
 
