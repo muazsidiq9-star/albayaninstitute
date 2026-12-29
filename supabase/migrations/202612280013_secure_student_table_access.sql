@@ -177,7 +177,7 @@ begin
 
     if v_column.column_name <> 'password' then
       execute format(
-        'grant select, update (%I) on table public.students to authenticated',
+        'grant select (%1$I), update (%1$I) on table public.students to authenticated',
         v_column.column_name
       );
     end if;
