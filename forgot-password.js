@@ -62,102 +62,30 @@ if (form) {
         return;
       }
 
-      const { data: rows, error: resetError } =
-        await sb.rpc("reset_student_password_by_email", { p_email: email });
+      const { error: recoveryError } = await sb.functions.invoke(
+        "student-password-recovery",
+        { body: { action: "request", email } }
+      );
 
-      const result = rows && rows.length > 0 ? rows[0] : null;
-
-      if (resetError || !result) {
-
-        showError(
-          t("No student found with this email.")
-        );
-
-        return;
+      if (recoveryError) {
+        console.error("Student recovery request failed:", recoveryError);
+        throw recoveryError;
       }
 
-      const tempPassword = result.temp_password;
-      const student = { matric_number: result.matric_number };
+      showSuccess(
+        t("If an active student account matches that email, a verification code will be sent. Check your inbox and spam folder.")
+      );
 
-      await sb
-        .from("notifications")
-        .insert([
-          {
-            matric_number:
-              student.matric_number,
-            title:
-              t("Password Reset"),
-            message:
-              t("Your password was just reset. If this wasn't you, contact admin immediately."),
-            created_at:
-              new Date().toISOString()
-          }
-        ]);
-
-      successMsg.style.display = "block";
-      errorMsg.style.display = "none";
-
-      successMsg.innerHTML = `
-        ${t("Temporary password generated:")}
-        <div style="display:flex;align-items:center;margin-top:5px;">
-          <input
-            type="password"
-            id="tempPass"
-            value="${tempPassword}"
-            readonly
-            style="
-              flex:1;
-              padding:5px;
-              border:1px solid var(--border-color);
-              border-radius:5px;
-              margin-right:5px;
-            "
-          >
-
-          <button
-            type="button"
-            id="toggleTempPass"
-            style="margin-right:5px;"
-          >
-            👁️
-          </button>
-
-          <button
-            type="button"
-            id="copyTempPass"
-          >
-            📋
-          </button>
-        </div>
-      `;
+      const continueLink = document.createElement("a");
+      continueLink.href = "reset-password.html?type=student";
+      continueLink.textContent = t("I have a verification code");
+      continueLink.style.display = "inline-block";
+      continueLink.style.marginTop = "10px";
+      continueLink.style.fontWeight = "600";
+      successMsg.appendChild(document.createElement("br"));
+      successMsg.appendChild(continueLink);
 
       emailInput.value = "";
-
-      const tempPassInput =
-        document.getElementById("tempPass");
-
-      document
-        .getElementById("toggleTempPass")
-        .addEventListener("click", () => {
-
-          tempPassInput.type =
-            tempPassInput.type === "password"
-              ? "text"
-              : "password";
-        });
-
-      document
-        .getElementById("copyTempPass")
-        .addEventListener("click", () => {
-
-          navigator.clipboard.writeText(
-            tempPassword
-          );
-
-          showSuccess(
-            t("Temporary password copied to clipboard!")
-          );
-        });
 
     } catch (err) {
 
