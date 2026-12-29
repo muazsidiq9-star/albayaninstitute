@@ -78,7 +78,26 @@ revoke all privileges on table public.quiz_challenges
 revoke all privileges on table public.student_rewards
   from public, anon, authenticated;
 
-grant select, insert, update on table public.quiz_players to anon, authenticated;
+grant select on table public.quiz_players to anon, authenticated;
+revoke insert, update on table public.quiz_players from anon, authenticated;
+do $player_columns$
+declare
+  v_column record;
+begin
+  for v_column in
+    select column_name
+    from information_schema.columns
+    where table_schema = 'public'
+      and table_name = 'quiz_players'
+      and column_name <> 'star_points'
+  loop
+    execute format(
+      'grant insert (%1$I), update (%1$I) on table public.quiz_players to anon, authenticated',
+      v_column.column_name
+    );
+  end loop;
+end;
+$player_columns$;
 grant select, insert on table public.quiz_scores to anon, authenticated;
 grant select, insert on table public.student_rewards to anon, authenticated;
 grant update (status, claimed_at) on table public.student_rewards to anon, authenticated;
