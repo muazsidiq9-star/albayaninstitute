@@ -64,7 +64,7 @@ Deno.serve(async (req) => {
     const resetPepper = Deno.env.get("STUDENT_RESET_PEPPER");
     const fromAddress = Deno.env.get("STUDENT_RESET_FROM") || "onboarding@resend.dev";
 
-    if (!supabaseUrl || !serviceRoleKey || !resendApiKey || !resetPepper) {
+    if (!supabaseUrl || !serviceRoleKey || !resendApiKey || !resetPepper || resetPepper.length < 32) {
       console.error("Student password recovery is missing required server secrets.");
       return json({ error: "Password recovery is temporarily unavailable." }, 503, origin);
     }
