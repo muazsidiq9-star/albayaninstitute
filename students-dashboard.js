@@ -218,11 +218,8 @@ async function loadStats(matric, container) {
     // ===========================
 // Fetch Outstanding Fees
 // ===========================
-const { data: outstanding } = await sb
-  .from("student_fee_status")
-  .select("month, amount_due, currency")
-  .eq("matric_number", matric)
-  .eq("status", "unpaid");
+// Outstanding fees are included in the token-bound academic response.
+const outstanding = academicData.outstanding_fees || [];
 
 // Remove duplicates (just in case)
 const uniqueMonths = [...new Set((outstanding || []).map(o => o.month))];
