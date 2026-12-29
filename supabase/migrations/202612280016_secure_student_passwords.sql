@@ -11,7 +11,7 @@ set password = extensions.crypt(
 where matric_number is not null
   and (
     password is null
-    or password !~ '^\\$2[aby]\\$'
+    or password !~ '^[$]2[aby][$]'
   );
 
 -- Keep the existing login response and 14-day session behaviour, but verify
@@ -70,7 +70,7 @@ begin
 
   if coalesce(v_student.password_changed, false) then
     if v_student.password is not null
-       and v_student.password ~ '^\\$2[aby]\\$' then
+       and v_student.password ~ '^[$]2[aby][$]' then
       v_valid := extensions.crypt(p_password, v_student.password) = v_student.password;
     end if;
   else
@@ -156,7 +156,7 @@ begin
 
   if coalesce(v_student.password_changed, false) then
     if v_student.password is not null
-       and v_student.password ~ '^\\$2[aby]\\$' then
+       and v_student.password ~ '^[$]2[aby][$]' then
       v_current_valid :=
         extensions.crypt(p_current_password, v_student.password) = v_student.password;
     end if;
