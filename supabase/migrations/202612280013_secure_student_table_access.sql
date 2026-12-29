@@ -1,5 +1,6 @@
 -- The students table contains password and sensitive profile fields.
--- Browser clients must use the narrow session RPCs rather than table SELECT.
+-- Browser clients may read ordinary student fields only. Password access is
+-- restricted to the director-level RPC below; public student access is removed.
 
 drop policy if exists students_select_login on public.students;
 drop policy if exists students_update_public on public.students;
@@ -19,9 +20,13 @@ create policy students_select_staff
     )
   );
 
-revoke all privileges on table public.students from anon;
+-- Remove broad table privileges from the public roles. Keep staff write
+-- privileges and existing role-specific policies intact.
+revoke all privileges on table public.students from public, anon;
+revoke select on table public.students from authenticated;
 
--- Remove any column-level grants as well as table-level grants.
+-- Grant authenticated staff column-level SELECT on every student field except
+-- password. RLS above still decides which staff roles may see student rows.
 do $block$
 declare
   v_column record;
@@ -33,9 +38,51 @@ begin
       and table_name = 'students'
   loop
     execute format(
-      'revoke all privileges (%I) on table public.students from anon',
+      'revoke select (%I) on table public.students from public, anon, authenticated',
       v_column.column_name
     );
+
+    if v_column.column_name <> 'password' then
+      execute format(
+        'grant select (%I) on table public.students to authenticated',
+        v_column.column_name
+      );
+    end if;
   end loop;
 end;
 $block$;
+
+-- Preserve the existing director-only password-reading workflow without
+-- granting direct SELECT access to the password column.
+create or replace function public.get_student_password_for_admin(p_matric text)
+returns text
+language plpgsql
+security definer
+set search_path = ''
+as $function$
+declare
+  v_password text;
+begin
+  if not exists (
+    select 1
+    from public.profiles p
+    where p.id = auth.uid()
+      and p.role in ('mudeer', 'assistant_mudeer')
+  ) then
+    raise exception 'Not authorized';
+  end if;
+
+  select s.password
+  into v_password
+  from public.students s
+  where s.matric_number = p_matric
+    and coalesce(s.deleted, false) = false;
+
+  return v_password;
+end;
+$function$;
+
+revoke all on function public.get_student_password_for_admin(text)
+  from public, anon;
+grant execute on function public.get_student_password_for_admin(text)
+  to authenticated;
