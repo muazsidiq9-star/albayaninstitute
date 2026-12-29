@@ -1379,7 +1379,7 @@ function editFromStudentDetails() {
 async function loadStudents() {
   const { data, error } = await db
     .from("students")
-    .select("*")
+    .select("id, created_at, fullname, email, gender, age, nationality, country, whatsapp, level_arabic, read_quran, attend_online, hear_about, class_time, reason_arabic, additional, passport_url, matric_number, status, deleted, password_changed, welcome_email_sent, admission_approved, plan_type, passport_path, payment_status, amount_due, currency_due, batch, enrolling_for, guardian_name, level_description, preferred_days, state")
     .order("created_at", { ascending: false });
 
   if (error) {
@@ -2026,7 +2026,8 @@ async function editStudent(id) {
   const cached = (window.studentsRowCache || []).find(x => x.id === id);
   const { data: s, error } = cached
     ? { data: cached, error: null }
-    : await db.from("students").select("*").eq("id", id).single();
+    : await db.from("students")
+    .select("id, created_at, fullname, email, gender, age, nationality, country, whatsapp, level_arabic, read_quran, attend_online, hear_about, class_time, reason_arabic, additional, passport_url, matric_number, status, deleted, password_changed, welcome_email_sent, admission_approved, plan_type, passport_path, payment_status, amount_due, currency_due, batch, enrolling_for, guardian_name, level_description, preferred_days, state").eq("id", id).single();
 
   if (error || !s) return;
 
