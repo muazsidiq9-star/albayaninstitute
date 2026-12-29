@@ -238,6 +238,18 @@ begin
     return false;
   end if;
 
+  -- Legacy or partially finalized attempts must not be reopened by an answer
+  -- save, even if their exam_attempts.finalized_at value is unexpectedly null.
+  if exists (
+    select 1 from public.student_answers sa
+    where sa.matric_number = v_matric
+      and sa.assessment_id = p_assessment_id
+      and sa.is_final is true
+      and coalesce(sa.deleted, false) = false
+  ) then
+    return false;
+  end if;
+
   if not exists (
     select 1 from public.questions q
     where q.id = p_question_id
