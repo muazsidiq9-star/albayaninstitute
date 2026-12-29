@@ -134,7 +134,7 @@ create policy attendance_records_staff_insert
 on public.attendance_records
 for insert to authenticated
 with check (
-  public.get_my_role() in ('mudeer', 'assistant_mudeer', 'h_o_d')
+  (public.is_admin() or public.get_my_role() = 'h_o_d')
   or (
     public.get_my_role() = 'teacher'
     and private.staff_can_access_attendance_session(session_id)
@@ -145,14 +145,14 @@ create policy attendance_records_staff_update
 on public.attendance_records
 for update to authenticated
 using (
-  public.get_my_role() in ('mudeer', 'assistant_mudeer', 'h_o_d')
+  (public.is_admin() or public.get_my_role() = 'h_o_d')
   or (
     public.get_my_role() = 'teacher'
     and private.staff_can_access_attendance_session(session_id)
   )
 )
 with check (
-  public.get_my_role() in ('mudeer', 'assistant_mudeer', 'h_o_d')
+  (public.is_admin() or public.get_my_role() = 'h_o_d')
   or (
     public.get_my_role() = 'teacher'
     and private.staff_can_access_attendance_session(session_id)
@@ -163,7 +163,7 @@ create policy attendance_records_staff_delete
 on public.attendance_records
 for delete to authenticated
 using (
-  public.get_my_role() in ('mudeer', 'assistant_mudeer', 'h_o_d')
+  (public.is_admin() or public.get_my_role() = 'h_o_d')
   or (
     public.get_my_role() = 'teacher'
     and private.staff_can_access_attendance_session(session_id)
