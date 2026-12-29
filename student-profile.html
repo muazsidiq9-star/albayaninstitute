@@ -600,9 +600,9 @@ matricEl.setAttribute('dir', 'ltr');
     const passwordMessage = document.getElementById('passwordMessage');
     if (changeBtn) {
       changeBtn.addEventListener('click', async () => {
-        const current = document.getElementById('currentPassword').value;
-        const newPass = document.getElementById('newPassword').value;
-        const confirmPass = document.getElementById('confirmPassword').value;
+        const current = document.getElementById('currentPassword').value.trim();
+        const newPass = document.getElementById('newPassword').value.trim();
+        const confirmPass = document.getElementById('confirmPassword').value.trim();
         const token = sessionStorage.getItem('studentSessionToken');
         if (!token) return alert(t("Your session has expired. Please sign in again."));
         if (!current || !newPass || !confirmPass) return alert(t("All fields required."));
