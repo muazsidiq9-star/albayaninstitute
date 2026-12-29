@@ -156,7 +156,7 @@ create policy grades_update_teacher_hod
 -- public roles. Staff writes are re-granted explicitly and remain subject to
 -- the existing role-specific RLS policies.
 revoke all privileges on table public.students from public, anon, authenticated;
-grant insert, delete on table public.students to authenticated;
+grant delete on table public.students to authenticated;
 
 -- Grant authenticated staff column-level SELECT on every student field except
 -- password. RLS above still decides which staff roles may see student rows.
@@ -177,7 +177,7 @@ begin
 
     if v_column.column_name <> 'password' then
       execute format(
-        'grant select (%1$I), update (%1$I) on table public.students to authenticated',
+        'grant select (%1$I), insert (%1$I), update (%1$I) on table public.students to authenticated',
         v_column.column_name
       );
     end if;
